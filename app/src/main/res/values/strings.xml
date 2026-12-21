@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lappland Sync</string>
+    <string name="widget_name">Lappland — статус друга</string>
+    <string name="widget_desc">Статус друга и быстрые действия прямо на рабочем столе. Стиль Lappland.</string>
+    <string name="channel_name">Синхронизация</string>
+    <string name="channel_desc">Фоновое обновление статуса друга для виджета</string>
+    <string name="notif_title">LAPPLAND SYNC</string>
+    <string name="notif_wait">Ожидание действий друга…</string>
+</resources>

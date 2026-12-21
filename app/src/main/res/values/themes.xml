@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@drawable/bg_screen</item>
+        <item name="android:colorAccent">@color/lapp_red</item>
+        <item name="android:colorPrimary">@color/lapp_bg</item>
+        <item name="android:colorPrimaryDark">@color/lapp_bg</item>
+        <item name="android:colorControlNormal">@color/lapp_muted</item>
+        <item name="android:colorControlActivated">@color/lapp_red</item>
+        <item name="android:statusBarColor">@color/lapp_bg</item>
+        <item name="android:navigationBarColor">@color/lapp_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:textColorPrimary">@color/lapp_white</item>
+        <item name="android:textColorSecondary">@color/lapp_muted</item>
+        <item name="android:textColorHint">@color/lapp_dim</item>
+    </style>
+
+    <style name="PickerTheme" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:windowAnimationStyle">@android:style/Animation.Dialog</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+
+    <style name="BtnRed">
+        <item name="android:background">@drawable/btn_red</item>
+        <item name="android:textColor">@color/lapp_white</item>
+        <item name="android:textSize">12.5sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0.08</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingTop">12dp</item>
+        <item name="android:paddingBottom">12dp</item>
+        <item name="android:paddingLeft">14dp</item>
+        <item name="android:paddingRight">14dp</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+
+    <style name="BtnDark" parent="BtnRed">
+        <item name="android:background">@drawable/btn_dark</item>
+    </style>
+
+    <style name="SectionLabel">
+        <item name="android:textColor">@color/lapp_red</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0.18</item>
+    </style>
+</resources>

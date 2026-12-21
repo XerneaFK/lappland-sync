@@ -1,0 +1,48 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_screen"
+    android:orientation="vertical"
+    android:padding="18dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        style="@style/SectionLabel"
+        android:text="ПРЕДПРОСМОТР ВИДЖЕТА" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:lineSpacingExtra="2dp"
+        android:text="Так виджет выглядит на рабочем столе (пример с другом, который смотрит тикток). Настоящий виджет обновляется сам, когда друг меняет действие."
+        android:textColor="@color/lapp_muted"
+        android:textSize="13sp" />
+
+    <FrameLayout
+        android:id="@+id/previewFrame"
+        android:layout_width="330dp"
+        android:layout_height="208dp"
+        android:layout_gravity="center"
+        android:layout_marginTop="20dp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="18dp"
+        android:lineSpacingExtra="2dp"
+        android:text="В виджете нажми на quick-кнопки — действие сменится сразу. Кнопка «⋯» откроет полный список действий. Кнопка «↻» перезапустит синхронизацию."
+        android:textColor="@color/lapp_muted"
+        android:textSize="12.5sp" />
+
+    <TextView
+        android:id="@+id/previewClose"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="18dp"
+        style="@style/BtnDark"
+        android:text="ЗАКРЫТЬ" />
+</LinearLayout>
+

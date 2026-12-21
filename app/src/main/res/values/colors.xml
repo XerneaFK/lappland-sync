@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="lapp_bg">#0B0B0F</color>
+    <color name="lapp_bg2">#161018</color>
+    <color name="lapp_surface">#14141B</color>
+    <color name="lapp_card">#17171F</color>
+    <color name="lapp_card2">#1D1D27</color>
+    <color name="lapp_line">#2C2C38</color>
+    <color name="lapp_line2">#3A3A48</color>
+    <color name="lapp_red">#D1102E</color>
+    <color name="lapp_red_hi">#F02445</color>
+    <color name="lapp_red_dark">#6A0D1B</color>
+    <color name="lapp_white">#F3F1EC</color>
+    <color name="lapp_muted">#9B98A5</color>
+    <color name="lapp_dim">#6F6C78</color>
+    <color name="lapp_field">#111117</color>
+</resources>
