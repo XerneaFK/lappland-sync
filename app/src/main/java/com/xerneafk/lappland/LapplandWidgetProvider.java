@@ -26,6 +26,8 @@ public class LapplandWidgetProvider extends AppWidgetProvider {
             String id = intent.getStringExtra(LapplandWidgets.EXTRA_ACTION);
             if (id != null && Actions.indexOf(id) >= 0) {
                 AppState.setMyAction(context, id);
+                AutoStatus.onManualAction(context);
+                ActionUsage.record(context, id);
                 LapplandWidgets.updateAll(context);
                 Intent bi = new Intent(SyncService.BROADCAST_STATE);
                 bi.setPackage(context.getPackageName());

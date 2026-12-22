@@ -3,13 +3,13 @@ package com.xerneafk.lappland;
 import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.LinearLayout;
-import android.widget.TextView;
 
 import java.util.HashMap;
 
 public class ActionPickerActivity extends Activity {
-    private final HashMap<String, TextView> chips = new HashMap<>();
+    private final HashMap<String, View> chips = new HashMap<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -23,6 +23,8 @@ public class ActionPickerActivity extends Activity {
 
     private void pick(String id) {
         AppState.setMyAction(this, id);
+        AutoStatus.onManualAction(this);
+        ActionUsage.record(this, id);
         ActionGrid.mark(chips, id);
         LapplandWidgets.updateAll(this);
         Ntfy.publishAsync(this);

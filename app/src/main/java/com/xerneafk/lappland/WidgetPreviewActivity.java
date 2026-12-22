@@ -26,13 +26,15 @@ public class WidgetPreviewActivity extends Activity {
         final long oldTs = sp.getLong("partnerTs", 0L);
         final boolean hadSeen = sp.contains("partnerSeen");
         final long oldSeen = sp.getLong("partnerSeen", 0L);
+        final String oldData = sp.getString("partnerAvatarData", null);
 
         sp.edit()
                 .putString("partnerName", "Друг")
-                .putString("partnerAvatar", "🦊")
-                .putString("partnerAction", "tiktok")
-                .putString("partnerLabel", "смотрю тикток")
-                .putString("partnerEmoji", "📱")
+                .putString("partnerAvatar", "lap3")
+                .remove("partnerAvatarData")
+                .putString("partnerAction", "cs2")
+                .putString("partnerLabel", "играю в контер страйк 2")
+                .putString("partnerEmoji", "🎯")
                 .putLong("partnerTs", System.currentTimeMillis() - 120000L)
                 .putLong("partnerSeen", System.currentTimeMillis())
                 .commit();
@@ -45,6 +47,7 @@ public class WidgetPreviewActivity extends Activity {
         if (oldEmoji != null) ed.putString("partnerEmoji", oldEmoji); else ed.remove("partnerEmoji");
         if (hadTs) ed.putLong("partnerTs", oldTs); else ed.remove("partnerTs");
         if (hadSeen) ed.putLong("partnerSeen", oldSeen); else ed.remove("partnerSeen");
+        if (oldData != null) ed.putString("partnerAvatarData", oldData); else ed.remove("partnerAvatarData");
         ed.commit();
 
         try {

@@ -38,12 +38,21 @@ public final class AppState {
     }
 
     public static String getAvatar(Context c) {
-        String v = prefs(c).getString("avatar", "🐺");
-        return v == null || v.isEmpty() ? "🐺" : v;
+        String v = prefs(c).getString("avatar", "lap1");
+        return Art.normalizeAvatar(v);
     }
 
     public static void setAvatar(Context c, String v) {
-        prefs(c).edit().putString("avatar", v).apply();
+        prefs(c).edit().putString("avatar", Art.normalizeAvatar(v)).apply();
+    }
+
+    /** Маленькая base64-копия своей авы для передачи другу. */
+    public static String getMyAvatarData(Context c) {
+        return prefs(c).getString("myAvatarData", "");
+    }
+
+    public static void setMyAvatarData(Context c, String base64) {
+        prefs(c).edit().putString("myAvatarData", base64 == null ? "" : base64).apply();
     }
 
     public static String getMyAction(Context c) {
@@ -64,14 +73,21 @@ public final class AppState {
                 .putString("room", room)
                 .remove("partnerName").remove("partnerAvatar").remove("partnerAction")
                 .remove("partnerLabel").remove("partnerEmoji").remove("partnerTs")
-                .remove("partnerSeen")
+                .remove("partnerSeen").remove("partnerAvatarData")
                 .apply();
     }
 
     public static String getPartnerName(Context c) { return prefs(c).getString("partnerName", ""); }
-    public static String getPartnerAvatar(Context c) { return prefs(c).getString("partnerAvatar", ""); }
+    public static String getPartnerAvatar(Context c) {
+        String v = prefs(c).getString("partnerAvatar", "");
+        if (v.isEmpty()) return "empty";
+        if ("empty".equals(v)) return "empty";
+        return Art.normalizeAvatar(v);
+    }
+    public static String getPartnerAvatarData(Context c) { return prefs(c).getString("partnerAvatarData", ""); }
     public static String getPartnerEmoji(Context c) { return prefs(c).getString("partnerEmoji", ""); }
     public static String getPartnerLabel(Context c) { return prefs(c).getString("partnerLabel", ""); }
+    public static String getPartnerAction(Context c) { return prefs(c).getString("partnerAction", ""); }
     public static long getPartnerTs(Context c) { return prefs(c).getLong("partnerTs", 0L); }
     public static long getPartnerSeen(Context c) { return prefs(c).getLong("partnerSeen", 0L); }
 
@@ -97,12 +113,21 @@ public final class AppState {
         if (name.isEmpty()) name = getPartnerName(c);
         if (name.isEmpty()) name = "Друг";
         if (name.length() > 24) name = name.substring(0, 24);
-        String avatar = p.optString("avatar", "");
-        if (avatar.isEmpty()) avatar = getPartnerAvatar(c);
-        if (avatar.isEmpty()) avatar = "❔";
+        String rawAvatar = p.optString("avatar", "");
+        String avatar = Art.normalizeAvatar(rawAvatar);
+        String avatarData = p.optString("avatarData", "");
+        if ("custom".equals(avatar)) {
+            if (avatarData.isEmpty()) {
+                avatarData = getPartnerAvatarData(c);
+                if (avatarData.isEmpty()) avatar = "lap1";
+            }
+        } else {
+            avatarData = "";
+        }
         prefs(c).edit()
                 .putString("partnerName", name)
                 .putString("partnerAvatar", avatar)
+                .putString("partnerAvatarData", avatarData)
                 .putString("partnerAction", action)
                 .putString("partnerLabel", label)
                 .putString("partnerEmoji", emoji)
@@ -117,7 +142,7 @@ public final class AppState {
                 .remove("room")
                 .remove("partnerName").remove("partnerAvatar").remove("partnerAction")
                 .remove("partnerLabel").remove("partnerEmoji").remove("partnerTs")
-                .remove("partnerSeen")
+                .remove("partnerSeen").remove("partnerAvatarData")
                 .apply();
     }
 

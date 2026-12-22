@@ -5,10 +5,14 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
+import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.os.Build;
+import android.os.Handler;
 import android.os.IBinder;
+import android.os.Looper;
 import android.util.Log;
 
 import org.json.JSONObject;
@@ -23,6 +27,34 @@ public class SyncService extends Service {
 
     private volatile boolean running = false;
     private Thread subThread;
+    private Handler autoHandler;
+    private boolean screenReceiverRegistered = false;
+
+    private final BroadcastReceiver screenReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            if (intent == null || intent.getAction() == null) return;
+            String a = intent.getAction();
+            if (Intent.ACTION_SCREEN_OFF.equals(a)) {
+                AutoStatus.onScreenOff(context);
+            } else if (Intent.ACTION_SCREEN_ON.equals(a) || Intent.ACTION_USER_PRESENT.equals(a)) {
+                AutoStatus.onScreenOn(context);
+            }
+        }
+    };
+
+    private final Runnable autoTicker = new Runnable() {
+        @Override
+        public void run() {
+            if (!running) return;
+            try {
+                AutoStatus.tick(SyncService.this);
+            } catch (Exception e) {
+                Log.w(TAG, "auto tick: " + e);
+            }
+            if (autoHandler != null) autoHandler.postDelayed(this, 5000L);
+        }
+    };
 
     public static void ensure(Context ctx) {
         if (AppState.getRoom(ctx).isEmpty()) return;
@@ -46,6 +78,21 @@ public class SyncService extends Service {
         super.onCreate();
         running = true;
         createChannel();
+        autoHandler = new Handler(Looper.getMainLooper());
+        IntentFilter sf = new IntentFilter();
+        sf.addAction(Intent.ACTION_SCREEN_OFF);
+        sf.addAction(Intent.ACTION_SCREEN_ON);
+        sf.addAction(Intent.ACTION_USER_PRESENT);
+        try {
+            if (Build.VERSION.SDK_INT >= 33) {
+                registerReceiver(screenReceiver, sf, Context.RECEIVER_NOT_EXPORTED);
+            } else {
+                registerReceiver(screenReceiver, sf);
+            }
+            screenReceiverRegistered = true;
+        } catch (Exception e) {
+            Log.w(TAG, "screen receiver: " + e);
+        }
     }
 
     @Override
@@ -58,6 +105,11 @@ public class SyncService extends Service {
         if (AppState.getRoom(this).isEmpty()) {
             stopSelf();
             return START_NOT_STICKY;
+        }
+        AutoStatus.initialize(this);
+        if (autoHandler != null) {
+            autoHandler.removeCallbacks(autoTicker);
+            autoHandler.postDelayed(autoTicker, 3000L);
         }
         if (subThread == null || !subThread.isAlive()) {
             subThread = new Thread(this::loop, "lappland-subscriber");
@@ -163,6 +215,11 @@ public class SyncService extends Service {
     @Override
     public void onDestroy() {
         running = false;
+        if (autoHandler != null) autoHandler.removeCallbacksAndMessages(null);
+        if (screenReceiverRegistered) {
+            try { unregisterReceiver(screenReceiver); } catch (Exception ignored) {}
+            screenReceiverRegistered = false;
+        }
         if (subThread != null) subThread.interrupt();
         super.onDestroy();
     }

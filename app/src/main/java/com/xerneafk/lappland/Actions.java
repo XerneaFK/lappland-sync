@@ -3,25 +3,29 @@ package com.xerneafk.lappland;
 public final class Actions {
     private Actions() {}
 
+    // Первые четыре — приоритет для стартового ряда быстрых действий.
     public static final String[] IDS = {
-            "tiktok", "poop", "smoke", "sleep", "eat", "game",
-            "study", "music", "walk", "shower", "chill", "busy"
+            "tiktok", "cs2", "music", "sleep", "think", "cry",
+            "poop", "smoke", "eat", "game", "study", "walk",
+            "shower", "chill", "busy"
     };
     public static final String[] EMOJI = {
-            "📱", "🚽", "🚬", "😴", "🍜", "🎮",
-            "📚", "🎧", "🚶", "🚿", "🛋️", "⚔️"
+            "📱", "🎯", "🎧", "😴", "💭", "😭",
+            "🚽", "🚬", "🍜", "🎮", "📚", "🚶",
+            "🚿", "🛋️", "⚔️"
     };
     public static final String[] LABELS = {
-            "смотрю тикток", "сру", "курю", "сплю", "ем", "играю",
-            "учусь", "слушаю музыку", "гуляю", "в душе", "чиллю", "занят"
+            "смотрю тикток", "играю в контер страйк 2", "слушаю музыку", "сплю", "думаю о тебе", "плачу",
+            "сру", "курю", "ем", "играю", "учусь", "гуляю",
+            "в душе", "чиллю", "занят"
     };
     public static final String[] SHORT = {
-            "тикток", "сру", "курю", "сплю", "ем", "играю",
-            "учусь", "музыка", "гуляю", "душ", "чиллю", "занят"
+            "тикток", "CS2", "музыка", "сплю", "о тебе", "плачу",
+            "сру", "курю", "ем", "играю", "учусь", "гуляю",
+            "душ", "чиллю", "занят"
     };
-    public static final String[] AVATARS = {"🐺", "🦊", "🐈", "🐰", "👾", "🖤"};
     public static final String DEFAULT_ACTION = "sleep";
-    public static final String[] QUICK_IDS = {"tiktok", "poop", "smoke", "sleep"};
+    public static final int QUICK_COUNT = 4;
 
     public static int indexOf(String id) {
         if (id == null) return -1;

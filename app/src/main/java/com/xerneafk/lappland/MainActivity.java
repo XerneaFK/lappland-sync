@@ -19,11 +19,12 @@ import android.os.Looper;
 import android.provider.Settings;
 import android.text.Editable;
 import android.text.TextWatcher;
-import android.util.TypedValue;
-import android.view.Gravity;
 import android.view.View;
+import android.widget.CompoundButton;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -33,16 +34,21 @@ import java.util.Map;
 public class MainActivity extends android.app.Activity {
     private static final String TAG = "LapplandSync";
     private static final int REQ_NOTIF = 11;
+    private static final int REQ_AVATAR = 12;
 
     private TextView syncDot, createPairBtn, joinBtn, shareBtn, copyBtn, unpairBtn;
-    private TextView addWidgetBtn, previewWidgetBtn, batteryBtn;
-    private TextView pairCodeText, pairStatusText;
+    private TextView addWidgetBtn, previewWidgetBtn, batteryBtn, customAvatarBtn;
+    private TextView pairCodeText, pairStatusText, autoStatus, usageAccessBtn;
     private LinearLayout pairNotReady, pairReady, avatarRow, actionGrid;
     private EditText joinCodeEdit, nameEdit;
-    private TextView myAvatar, myName, myAction, partnerAvatar, partnerName, partnerAction, partnerTime;
-    private final HashMap<String, TextView> actionChips = new HashMap<>();
-    private final HashMap<String, TextView> avatarChips = new HashMap<>();
+    private ImageView myAvatar, mySticker, partnerAvatar, partnerSticker;
+    private TextView myName, myAction, partnerName, partnerAction, partnerTime;
+    private ImageView customSlot;
+    private Switch autoSwitch;
+    private final HashMap<String, View> actionChips = new HashMap<>();
+    private final HashMap<String, ImageView> avatarChips = new HashMap<>();
     private boolean updatingName = false;
+    private boolean updatingAuto = false;
     private final Handler handler = new Handler(Looper.getMainLooper());
 
     private final Runnable publishTask = () -> {
@@ -80,8 +86,12 @@ public class MainActivity extends android.app.Activity {
         addWidgetBtn = findViewById(R.id.addWidgetBtn);
         previewWidgetBtn = findViewById(R.id.previewWidgetBtn);
         batteryBtn = findViewById(R.id.batteryBtn);
+        customAvatarBtn = findViewById(R.id.customAvatarBtn);
         pairCodeText = findViewById(R.id.pairCodeText);
         pairStatusText = findViewById(R.id.pairStatusText);
+        autoStatus = findViewById(R.id.autoStatus);
+        usageAccessBtn = findViewById(R.id.usageAccessBtn);
+        autoSwitch = findViewById(R.id.autoSwitch);
         pairNotReady = findViewById(R.id.pairNotReady);
         pairReady = findViewById(R.id.pairReady);
         avatarRow = findViewById(R.id.avatarRow);
@@ -89,9 +99,11 @@ public class MainActivity extends android.app.Activity {
         joinCodeEdit = findViewById(R.id.joinCodeEdit);
         nameEdit = findViewById(R.id.nameEdit);
         myAvatar = findViewById(R.id.myAvatar);
+        mySticker = findViewById(R.id.mySticker);
         myName = findViewById(R.id.myName);
         myAction = findViewById(R.id.myAction);
         partnerAvatar = findViewById(R.id.partnerAvatar);
+        partnerSticker = findViewById(R.id.partnerSticker);
         partnerName = findViewById(R.id.partnerName);
         partnerAction = findViewById(R.id.partnerAction);
         partnerTime = findViewById(R.id.partnerTime);
@@ -111,6 +123,16 @@ public class MainActivity extends android.app.Activity {
             }
         });
 
+        autoSwitch.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                if (updatingAuto) return;
+                AutoStatus.setEnabled(MainActivity.this, isChecked);
+                refreshAutoUi();
+                if (isChecked) SyncService.ensure(MainActivity.this);
+            }
+        });
+
         createPairBtn.setOnClickListener(v -> createPair());
         joinBtn.setOnClickListener(v -> joinPair());
         shareBtn.setOnClickListener(v -> shareCode());
@@ -119,6 +141,8 @@ public class MainActivity extends android.app.Activity {
         addWidgetBtn.setOnClickListener(v -> addWidget());
         previewWidgetBtn.setOnClickListener(v -> startActivity(new Intent(this, WidgetPreviewActivity.class)));
         batteryBtn.setOnClickListener(v -> openBatterySettings());
+        customAvatarBtn.setOnClickListener(v -> pickAvatar());
+        usageAccessBtn.setOnClickListener(v -> openUsageAccessSettings());
 
         refreshAll();
         if (AppState.isPaired(this)) SyncService.ensure(this);
@@ -158,6 +182,22 @@ public class MainActivity extends android.app.Activity {
         }
     }
 
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQ_AVATAR && resultCode == RESULT_OK && data != null && data.getData() != null) {
+            Uri uri = data.getData();
+            if (AvatarUtil.importAvatar(this, uri)) {
+                AppState.setAvatar(this, "custom");
+                refreshAll();
+                publishNow();
+                Toast.makeText(this, "Своя ава сохранена", Toast.LENGTH_SHORT).show();
+            } else {
+                Toast.makeText(this, "Не получилось загрузить фото", Toast.LENGTH_LONG).show();
+            }
+        }
+    }
+
     private int dp(float v) {
         return Math.round(v * getResources().getDisplayMetrics().density);
     }
@@ -170,33 +210,65 @@ public class MainActivity extends android.app.Activity {
         row.setLayoutParams(new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         float d = getResources().getDisplayMetrics().density;
-        for (String a : Actions.AVATARS) {
-            final String av = a;
-            TextView tv = new TextView(this);
-            tv.setText(av);
-            tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 24f);
-            tv.setGravity(Gravity.CENTER);
-            tv.setIncludeFontPadding(false);
-            tv.setBackgroundResource(R.drawable.bg_chip);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(52), 1f);
-            int g = dp(4);
-            lp.setMargins(g, g, g, g);
-            tv.setLayoutParams(lp);
-            tv.setOnClickListener(v -> {
-                AppState.setAvatar(this, av);
-                markAvatars(av);
-                myAvatar.setText(av);
-                publishNow();
-            });
-            row.addView(tv);
-            avatarChips.put(av, tv);
+        int gap = Math.round(3 * d);
+        for (int i = 0; i < Art.AVATAR_IDS.length + 1; i++) {
+            final String id = i < Art.AVATAR_IDS.length ? Art.AVATAR_IDS[i] : "custom";
+            ImageView iv = new ImageView(this);
+            iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            iv.setBackgroundResource(R.drawable.bg_chip);
+            iv.setPadding(dp(2), dp(2), dp(2), dp(2));
+            iv.setContentDescription("avatar".equals(id) ? "ава" : id);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(54), 1f);
+            lp.setMargins(gap, gap, gap, gap);
+            iv.setLayoutParams(lp);
+            if ("custom".equals(id)) {
+                customSlot = iv;
+                AvatarUtil.bindCustomSlot(this, iv);
+                iv.setContentDescription("Своя ава");
+                iv.setOnClickListener(v -> {
+                    if (AvatarUtil.hasCustom(this)) {
+                        selectAvatar("custom");
+                    } else {
+                        pickAvatar();
+                    }
+                });
+            } else {
+                iv.setImageResource(Art.avatarRes(id));
+                iv.setContentDescription("Лапланд " + (i + 1));
+                iv.setOnClickListener(v -> selectAvatar(id));
+            }
+            avatarChips.put(id, iv);
+            row.addView(iv);
         }
         avatarRow.addView(row);
     }
 
     private void markAvatars(String selected) {
-        for (Map.Entry<String, TextView> e : avatarChips.entrySet()) {
-            e.getValue().setBackgroundResource(e.getKey().equals(selected) ? R.drawable.bg_chip_sel : R.drawable.bg_chip);
+        AvatarUtil.bindCustomSlot(this, customSlot);
+        for (Map.Entry<String, ImageView> e : avatarChips.entrySet()) {
+            e.getValue().setBackgroundResource(e.getKey().equals(selected)
+                    ? R.drawable.bg_chip_sel : R.drawable.bg_chip);
+        }
+    }
+
+    private void selectAvatar(String id) {
+        if ("custom".equals(id) && !AvatarUtil.hasCustom(this)) {
+            pickAvatar();
+            return;
+        }
+        AppState.setAvatar(this, id);
+        refreshAll();
+        publishNow();
+    }
+
+    private void pickAvatar() {
+        Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        i.addCategory(Intent.CATEGORY_OPENABLE);
+        i.setType("image/*");
+        try {
+            startActivityForResult(i, REQ_AVATAR);
+        } catch (Exception e) {
+            Toast.makeText(this, "Не удалось открыть выбор фото", Toast.LENGTH_LONG).show();
         }
     }
 
@@ -206,7 +278,7 @@ public class MainActivity extends android.app.Activity {
         if (!nameEdit.getText().toString().equals(name)) nameEdit.setText(name);
         updatingName = false;
         myName.setText(name);
-        myAvatar.setText(AppState.getAvatar(this));
+        AvatarUtil.bindApp(this, myAvatar, AppState.getAvatar(this), true);
         markAvatars(AppState.getAvatar(this));
         ActionGrid.mark(actionChips, AppState.getMyAction(this));
         refreshDynamic();
@@ -215,20 +287,31 @@ public class MainActivity extends android.app.Activity {
     private void refreshDynamic() {
         boolean paired = AppState.isPaired(this);
         String actionId = AppState.getMyAction(this);
-        myAction.setText(Actions.emoji(actionId) + " " + Actions.label(actionId));
+        myAction.setText(Actions.label(actionId));
+        mySticker.setImageResource(Art.actionSticker(actionId));
         ActionGrid.mark(actionChips, actionId);
-        myAvatar.setText(AppState.getAvatar(this));
+        AvatarUtil.bindApp(this, myAvatar, AppState.getAvatar(this), true);
         myName.setText(AppState.getName(this));
 
         String pName = AppState.getPartnerName(this);
         String pAvatar = AppState.getPartnerAvatar(this);
         String pLabel = AppState.getPartnerLabel(this);
-        String pEmoji = AppState.getPartnerEmoji(this);
+        String pAction = AppState.getPartnerAction(this);
         long pTs = AppState.getPartnerTs(this);
-        partnerAvatar.setText(pAvatar.isEmpty() ? "❔" : pAvatar);
+
         partnerName.setText(pName.isEmpty() ? "Ждём…" : pName);
-        partnerAction.setText(pLabel.isEmpty() ? "—" : pEmoji + " " + pLabel);
-        partnerTime.setText(pTs > 0 ? "обновлено " + LapplandWidgets.relTime(System.currentTimeMillis() - pTs) : "");
+        if (pLabel.isEmpty()) {
+            partnerAction.setText(paired ? "пока тишина" : "—");
+            partnerTime.setText(paired ? "друг ещё не выбрал" : "");
+            partnerSticker.setVisibility(View.VISIBLE);
+            partnerSticker.setImageResource(R.drawable.ava_empty);
+        } else {
+            partnerAction.setText(pLabel);
+            partnerTime.setText(pTs > 0 ? LapplandWidgets.relTime(System.currentTimeMillis() - pTs) : "");
+            partnerSticker.setVisibility(View.VISIBLE);
+            partnerSticker.setImageResource(Art.actionSticker(pAction));
+        }
+        AvatarUtil.bindApp(this, partnerAvatar, pAvatar, false);
 
         pairNotReady.setVisibility(paired ? View.GONE : View.VISIBLE);
         pairReady.setVisibility(paired ? View.VISIBLE : View.GONE);
@@ -237,10 +320,31 @@ public class MainActivity extends android.app.Activity {
             if (pLabel.isEmpty()) {
                 pairStatusText.setText("Ждём друга… Отправь ему код пары. Как только он войдёт и выберет действие — оно появится здесь и в виджете.");
             } else {
-                pairStatusText.setText("Друг: " + pName + " · " + pEmoji + " " + pLabel);
+                pairStatusText.setText("Друг: " + pName + " · " + pLabel);
             }
         }
         syncDot.setText(!paired ? "○" : (pLabel.isEmpty() ? "◌" : "●"));
+        refreshAutoUi();
+    }
+
+    private void refreshAutoUi() {
+        if (autoSwitch == null) return;
+        boolean enabled = AutoStatus.isEnabled(this);
+        updatingAuto = true;
+        autoSwitch.setChecked(enabled);
+        updatingAuto = false;
+        boolean access = AutoStatus.hasUsageAccess(this);
+        String text;
+        if (!enabled) {
+            text = "Автостатус выключен — действие меняется только вручную.";
+        } else {
+            text = "Тикток → «смотрю тикток», Яндекс Музыка → «слушаю музыку». 5 часов без экрана → «сплю».";
+            if (!access) {
+                text += "\nНет доступа к статистике использования — ТикТок и Музыка пока не отслеживаются; автосон работает.";
+            }
+        }
+        autoStatus.setText(text);
+        usageAccessBtn.setVisibility(enabled && !access ? View.VISIBLE : View.GONE);
     }
 
     private void schedulePublish(long delayMs) {
@@ -255,8 +359,11 @@ public class MainActivity extends android.app.Activity {
 
     private void onActionPicked(String id) {
         AppState.setMyAction(this, id);
+        AutoStatus.onManualAction(this);
+        ActionUsage.record(this, id);
         ActionGrid.mark(actionChips, id);
-        myAction.setText(Actions.emoji(id) + " " + Actions.label(id));
+        myAction.setText(Actions.label(id));
+        mySticker.setImageResource(Art.actionSticker(id));
         publishNow();
         Toast.makeText(this, "Ты: " + Actions.label(id), Toast.LENGTH_SHORT).show();
     }
@@ -314,12 +421,9 @@ public class MainActivity extends android.app.Activity {
                 .setMessage("Код пары перестанет работать, а виджет перестанет получать статус друга.")
                 .setPositiveButton("Отвязать", (dialog, which) -> {
                     AppState.clearPair(this);
+                    AutoStatus.stop(this);
                     SyncService.stop(this);
                     LapplandWidgets.updateAll(this);
-                    if (pairReady.getVisibility() == View.VISIBLE) {
-                        pairNotReady.setVisibility(View.VISIBLE);
-                        pairReady.setVisibility(View.GONE);
-                    }
                     refreshAll();
                     Toast.makeText(this, "Пара отвязана.", Toast.LENGTH_SHORT).show();
                 })
@@ -342,6 +446,20 @@ public class MainActivity extends android.app.Activity {
             }
         } else {
             Toast.makeText(this, "Зажми рабочий стол → Виджеты → Lappland — статус друга.", Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void openUsageAccessSettings() {
+        try {
+            Intent i = new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS);
+            i.setData(Uri.parse("package:" + getPackageName()));
+            startActivity(i);
+        } catch (Exception e) {
+            try {
+                startActivity(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS));
+            } catch (Exception e2) {
+                Toast.makeText(this, "Настройки → Приложения → Специальный доступ → Доступ к статистике использования → Lappland Sync.", Toast.LENGTH_LONG).show();
+            }
         }
     }
 

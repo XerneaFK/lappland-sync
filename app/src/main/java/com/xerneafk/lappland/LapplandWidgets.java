@@ -6,9 +6,10 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
+import android.view.View;
 import android.widget.RemoteViews;
 
-/** Сборка и обновление виджета. */
+/** Сборка и обновление виджета: слева «ты», справа друг, внизу частые действия. */
 public final class LapplandWidgets {
     private LapplandWidgets() {}
 
@@ -17,6 +18,8 @@ public final class LapplandWidgets {
     public static final String EXTRA_ACTION = "action";
 
     private static final int[] QUICK_VIEWS = {R.id.wQuick0, R.id.wQuick1, R.id.wQuick2, R.id.wQuick3};
+    private static final int[] QUICK_IMAGES = {R.id.wQuickImg0, R.id.wQuickImg1, R.id.wQuickImg2, R.id.wQuickImg3};
+    private static final int[] QUICK_LABELS = {R.id.wQuickTxt0, R.id.wQuickTxt1, R.id.wQuickTxt2, R.id.wQuickTxt3};
 
     public static void updateAll(Context ctx) {
         AppWidgetManager m = AppWidgetManager.getInstance(ctx);
@@ -79,28 +82,41 @@ public final class LapplandWidgets {
         boolean paired = AppState.isPaired(ctx);
         String pName = AppState.getPartnerName(ctx);
         String pAvatar = AppState.getPartnerAvatar(ctx);
-        String pEmoji = AppState.getPartnerEmoji(ctx);
         String pLabel = AppState.getPartnerLabel(ctx);
+        String pAction = AppState.getPartnerAction(ctx);
         long pTs = AppState.getPartnerTs(ctx);
 
-        if (pName.isEmpty()) pName = paired ? "ЖДЁМ ДРУГА" : "НЕ ПОДКЛЮЧЕНО";
-        if (pAvatar.isEmpty()) pAvatar = paired ? "❔" : "🔒";
-        rv.setTextViewText(R.id.wPartnerAvatar, pAvatar);
+        rv.setTextViewText(R.id.wSelfName, AppState.getName(ctx).toUpperCase());
+        rv.setTextViewText(R.id.wSelfAction, Actions.label(my));
+        rv.setImageViewResource(R.id.wSelfSticker, Art.actionSticker(my));
+        AvatarUtil.bindRemote(ctx, rv, R.id.wSelfAvatar, AppState.getAvatar(ctx), true);
+
+        if (pName.isEmpty()) pName = paired ? "ЖДЁМ ДРУГА" : "НЕТ ПАРЫ";
         rv.setTextViewText(R.id.wPartnerName, pName.toUpperCase());
         if (pLabel.isEmpty()) {
-            rv.setTextViewText(R.id.wPartnerAction, paired ? "пока тишина" : "Открой приложение");
-            rv.setTextViewText(R.id.wPartnerTime, paired ? "друг ещё не выбрал действие" : "создай пару и добавь виджет");
+            if (paired) {
+                rv.setTextViewText(R.id.wPartnerAction, "пока тишина");
+                rv.setTextViewText(R.id.wPartnerTime, "друг ещё не выбрал");
+            } else {
+                rv.setTextViewText(R.id.wPartnerAction, "создай пару");
+                rv.setTextViewText(R.id.wPartnerTime, "в приложении");
+            }
+            rv.setImageViewResource(R.id.wPartnerSticker, R.drawable.ava_empty);
         } else {
-            rv.setTextViewText(R.id.wPartnerAction, pEmoji + " " + pLabel);
+            rv.setTextViewText(R.id.wPartnerAction, pLabel);
             rv.setTextViewText(R.id.wPartnerTime, "обновлено " + relTime(System.currentTimeMillis() - pTs));
+            rv.setImageViewResource(R.id.wPartnerSticker, Art.actionSticker(pAction));
         }
-        rv.setTextViewText(R.id.wOwnStatus, "ТЫ · " + Actions.emoji(my) + " " + Actions.label(my));
+        AvatarUtil.bindRemote(ctx, rv, R.id.wPartnerAvatar, pAvatar, false);
 
         boolean inQuick = false;
-        for (int i = 0; i < Actions.QUICK_IDS.length; i++) {
-            String id = Actions.QUICK_IDS[i];
+        String[] quick = ActionUsage.topIds(ctx, Actions.QUICK_COUNT);
+        for (int i = 0; i < QUICK_VIEWS.length && i < quick.length; i++) {
+            String id = quick[i];
             boolean active = id.equals(my);
             if (active) inQuick = true;
+            rv.setImageViewResource(QUICK_IMAGES[i], Art.actionSticker(id));
+            rv.setTextViewText(QUICK_LABELS[i], Actions.shortLabel(id));
             rv.setInt(QUICK_VIEWS[i], "setBackgroundResource",
                     active ? R.drawable.bg_widget_btn_active : R.drawable.bg_widget_btn);
             rv.setOnClickPendingIntent(QUICK_VIEWS[i], actionIntent(ctx, id));
@@ -109,6 +125,7 @@ public final class LapplandWidgets {
                 inQuick ? R.drawable.bg_widget_btn : R.drawable.bg_widget_btn_active);
         rv.setOnClickPendingIntent(R.id.wQuickMore, pickerIntent(ctx));
         rv.setOnClickPendingIntent(R.id.wRefresh, refreshIntent(ctx));
+        rv.setOnClickPendingIntent(R.id.wSelfBox, openAppIntent(ctx));
         rv.setOnClickPendingIntent(R.id.wPartnerBox, openAppIntent(ctx));
         rv.setOnClickPendingIntent(R.id.widgetRoot, openAppIntent(ctx));
         return rv;

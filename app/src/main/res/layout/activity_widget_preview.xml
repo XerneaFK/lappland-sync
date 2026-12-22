@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -17,23 +17,23 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:lineSpacingExtra="2dp"
-        android:text="Так виджет выглядит на рабочем столе (пример с другом, который смотрит тикток). Настоящий виджет обновляется сам, когда друг меняет действие."
+        android:text="Слева — ты, справа — друг. Внизу быстрые действия, которые чаще всего выбираешь ты. В предпросмотре — пример с другом, который играет в CS2."
         android:textColor="@color/lapp_muted"
         android:textSize="13sp" />
 
     <FrameLayout
         android:id="@+id/previewFrame"
         android:layout_width="330dp"
-        android:layout_height="208dp"
+        android:layout_height="200dp"
         android:layout_gravity="center"
-        android:layout_marginTop="20dp" />
+        android:layout_marginTop="18dp" />
 
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="18dp"
         android:lineSpacingExtra="2dp"
-        android:text="В виджете нажми на quick-кнопки — действие сменится сразу. Кнопка «⋯» откроет полный список действий. Кнопка «↻» перезапустит синхронизацию."
+        android:text="В настоящем виджете нажми на быстрые кнопки — действие сменится сразу. «⋯» откроет полный список действий, «↻» перезапустит синхронизацию."
         android:textColor="@color/lapp_muted"
         android:textSize="12.5sp" />
 

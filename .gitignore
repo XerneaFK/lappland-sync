@@ -1,7 +1,24 @@
-﻿.gradle/
+.gradle/
 build/
 app/build/
 local.properties
 *.log
 ui*.xml
 shot*.png
+
+# generated art and dev-only scripts
+art/png/
+art/svg/
+art/shot_*.png
+art/*_sheet.png
+art/actions_sheet.png
+art/avatars_sheet.png
+art/app_icon_512.png
+art/widget_crop.png
+art/ui.xml
+art/test_*
+art/*.py
+!art/art_gen.py
+!art/make_res.py
+art/*.js
+!art/render_art.js

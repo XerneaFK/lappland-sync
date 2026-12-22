@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -11,78 +11,106 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:paddingLeft="18dp"
+        android:paddingTop="16dp"
         android:paddingRight="18dp"
-        android:paddingTop="18dp"
         android:paddingBottom="30dp">
 
-        <!-- HEADER -->
+        <!-- HERO -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:background="@drawable/bg_hero"
             android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <ImageView
-                android:layout_width="46dp"
-                android:layout_height="46dp"
-                android:contentDescription="@string/app_name"
-                android:src="@drawable/ic_wolf" />
+            android:orientation="horizontal"
+            android:padding="14dp">
 
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginLeft="10dp"
                 android:layout_weight="1"
                 android:orientation="vertical">
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="sans-serif-condensed"
-                    android:letterSpacing="0.08"
-                    android:text="LAPPLAND"
-                    android:textColor="@color/lapp_white"
-                    android:textSize="32sp"
+                    android:letterSpacing="0.22"
+                    android:text="LUPO // STATUS"
+                    android:textColor="@color/lapp_red_hi"
+                    android:textSize="10sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:letterSpacing="0.22"
-                    android:text="SYNC // LUPO"
-                    android:textColor="@color/lapp_red"
-                    android:textSize="11sp"
+                    android:fontFamily="sans-serif-condensed"
+                    android:letterSpacing="0.04"
+                    android:text="LAPPLAND"
+                    android:textColor="@color/lapp_white"
+                    android:textSize="34sp"
                     android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:letterSpacing="0.16"
+                    android:text="SYNC"
+                    android:textColor="@color/lapp_red"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:lineSpacingExtra="2dp"
+                    android:text="Статусы для двоих. Слева ты, справа друг — с характером Лапланд и её стикерами."
+                    android:textColor="@color/lapp_muted"
+                    android:textSize="12sp" />
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="9dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/syncDot"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_badge"
+                        android:paddingLeft="8dp"
+                        android:paddingTop="3dp"
+                        android:paddingRight="8dp"
+                        android:paddingBottom="3dp"
+                        android:text="○"
+                        android:textColor="@color/lapp_white"
+                        android:textSize="10sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginLeft="7dp"
+                        android:text="LAPPLAND SYNC · v2.0"
+                        android:textColor="@color/lapp_dim"
+                        android:textSize="10sp" />
+                </LinearLayout>
             </LinearLayout>
 
-            <TextView
-                android:id="@+id/syncDot"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_badge"
-                android:paddingLeft="8dp"
-                android:paddingTop="4dp"
-                android:paddingRight="8dp"
-                android:paddingBottom="4dp"
-                android:text="●"
-                android:textColor="@color/lapp_white"
-                android:textSize="11sp" />
+            <ImageView
+                android:layout_width="106dp"
+                android:layout_height="106dp"
+                android:layout_marginLeft="10dp"
+                android:contentDescription="Лапланд"
+                android:scaleType="centerCrop"
+                android:src="@drawable/lapp_hero" />
         </LinearLayout>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:layout_marginBottom="16dp"
-            android:lineSpacingExtra="2dp"
-            android:text="Статусы для двоих. Виджет покажет, чем занят друг, а он увидит твоё действие — и всё это в стиле Lappland."
-            android:textColor="@color/lapp_muted"
-            android:textSize="13sp" />
 
         <!-- PAIR -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
             android:background="@drawable/bg_card"
             android:orientation="vertical"
             android:padding="16dp">
@@ -160,6 +188,7 @@
                 android:visibility="gone">
 
                 <TextView
+                    android:id="@+id/pairCodeText"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="@drawable/bg_code"
@@ -171,8 +200,7 @@
                     android:textColor="@color/lapp_white"
                     android:textSize="26sp"
                     android:textStyle="bold"
-                    android:typeface="monospace"
-                    android:id="@+id/pairCodeText" />
+                    android:typeface="monospace" />
 
                 <TextView
                     android:id="@+id/pairStatusText"
@@ -220,11 +248,12 @@
             </LinearLayout>
         </LinearLayout>
 
-        <!-- PRESENCE -->
+        <!-- PRESENCE: слева ты, справа друг -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp"
+            android:baselineAligned="false"
             android:orientation="horizontal">
 
             <LinearLayout
@@ -244,48 +273,59 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    android:layout_marginTop="7dp"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
-                    <TextView
+                    <ImageView
                         android:id="@+id/myAvatar"
-                        android:layout_width="52dp"
-                        android:layout_height="52dp"
-                        android:background="@drawable/bg_avatar"
-                        android:gravity="center"
-                        android:text="🐺"
-                        android:textSize="28sp" />
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:contentDescription="Твоя ава"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ava_lap1" />
 
-                    <LinearLayout
+                    <TextView
+                        android:id="@+id/myName"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginLeft="10dp"
+                        android:layout_marginLeft="7dp"
                         android:layout_weight="1"
-                        android:orientation="vertical">
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:text="—"
+                        android:textColor="@color/lapp_white"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
 
-                        <TextView
-                            android:id="@+id/myName"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:ellipsize="end"
-                            android:maxLines="1"
-                            android:text="—"
-                            android:textColor="@color/lapp_white"
-                            android:textSize="15sp"
-                            android:textStyle="bold" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="5dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
-                        <TextView
-                            android:id="@+id/myAction"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:ellipsize="end"
-                            android:maxLines="2"
-                            android:text="😴 сплю"
-                            android:textColor="@color/lapp_muted"
-                            android:textSize="12.5sp" />
-                    </LinearLayout>
+                    <ImageView
+                        android:id="@+id/mySticker"
+                        android:layout_width="58dp"
+                        android:layout_height="58dp"
+                        android:contentDescription="Твоё действие"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/act_sleep" />
+
+                    <TextView
+                        android:id="@+id/myAction"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginLeft="7dp"
+                        android:layout_weight="1"
+                        android:ellipsize="end"
+                        android:maxLines="2"
+                        android:text="сплю"
+                        android:textColor="@color/lapp_white"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -307,47 +347,64 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    android:layout_marginTop="7dp"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
-                    <TextView
+                    <ImageView
                         android:id="@+id/partnerAvatar"
-                        android:layout_width="52dp"
-                        android:layout_height="52dp"
-                        android:background="@drawable/bg_avatar"
-                        android:gravity="center"
-                        android:text="❔"
-                        android:textSize="28sp" />
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:contentDescription="Ава друга"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ava_empty" />
+
+                    <TextView
+                        android:id="@+id/partnerName"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginLeft="7dp"
+                        android:layout_weight="1"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:text="Ждём…"
+                        android:textColor="@color/lapp_white"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="5dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:id="@+id/partnerSticker"
+                        android:layout_width="58dp"
+                        android:layout_height="58dp"
+                        android:contentDescription="Действие друга"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ava_empty" />
 
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginLeft="10dp"
+                        android:layout_marginLeft="7dp"
                         android:layout_weight="1"
                         android:orientation="vertical">
-
-                        <TextView
-                            android:id="@+id/partnerName"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:ellipsize="end"
-                            android:maxLines="1"
-                            android:text="Ждём…"
-                            android:textColor="@color/lapp_white"
-                            android:textSize="15sp"
-                            android:textStyle="bold" />
 
                         <TextView
                             android:id="@+id/partnerAction"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
                             android:ellipsize="end"
                             android:maxLines="2"
                             android:text="—"
                             android:textColor="@color/lapp_white"
-                            android:textSize="12.5sp" />
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
 
                         <TextView
                             android:id="@+id/partnerTime"
@@ -377,13 +434,13 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 style="@style/SectionLabel"
-                android:text="ПРОФИЛЬ" />
+                android:text="ПРОФИЛЬ И АВАТАР" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                android:text="Имя и аватар — их увидит друг в виджете."
+                android:text="Имя и аватар видит друг. Пять аватарок Лапланд — выбирай любую или загрузи своё фото."
                 android:textColor="@color/lapp_muted"
                 android:textSize="12.5sp" />
 
@@ -411,6 +468,75 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
                 android:orientation="vertical" />
+
+            <TextView
+                android:id="@+id/customAvatarBtn"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="9dp"
+                style="@style/BtnDark"
+                android:text="ЗАГРУЗИТЬ СВОЁ ФОТО" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="7dp"
+                android:text="Нажми на круг, чтобы выбрать аву. Своё фото сжимается для передачи другу в виджет."
+                android:textColor="@color/lapp_dim"
+                android:textSize="10.5sp" />
+        </LinearLayout>
+
+        <!-- AUTO STATUS -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_card_red"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                style="@style/SectionLabel"
+                android:text="АВТОСТАТУС" />
+
+            <Switch
+                android:id="@+id/autoSwitch"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Включить автоматику"
+                android:textColor="@color/lapp_white"
+                android:textSize="14sp"
+                android:thumbTint="@color/switch_thumb"
+                android:trackTint="@color/switch_track" />
+
+            <TextView
+                android:id="@+id/autoStatus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:lineSpacingExtra="2dp"
+                android:text="Автостатус включён. Тикток → «смотрю тикток», Яндекс Музыка → «слушаю музыку». 5 часов без экрана → «сплю»."
+                android:textColor="@color/lapp_muted"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/usageAccessBtn"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="9dp"
+                style="@style/BtnDark"
+                android:text="РАЗРЕШИТЬ ДОСТУП К ПРИЛОЖЕНИЯМ" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="7dp"
+                android:text="Чтобы видеть запуск Тиктока и Яндекс Музыки, нужно выдать «Доступ к статистике использования». Без него работает только автосон через 5 часов. Если приложение не запущено — статус остаётся твоим."
+                android:textColor="@color/lapp_dim"
+                android:textSize="10.5sp" />
         </LinearLayout>
 
         <!-- ACTIONS -->
@@ -425,7 +551,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:text="Выбери, чем занят прямо сейчас. Друг увидит это в своём виджете почти сразу."
+            android:text="Стикеры Лапланд для каждого действия. Выбери, чем занят сейчас — друг увидит это в своём виджете."
             android:textColor="@color/lapp_muted"
             android:textSize="12.5sp" />
 
@@ -456,7 +582,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
                 android:lineSpacingExtra="2dp"
-                android:text="Показывает действие друга и твой статус. Четыре быстрых действия — «смотрю тикток», «сру», «курю», «сплю» — можно переключать прямо в виджете, без открытия приложения."
+                android:text="Виджет разделён на две половины: слева — ты, справа — друг. Внизу одна строка из четырёх быстрых действий, которые ты выбираешь чаще всего, и кнопка «⋯» с полным списком. Действие можно менять прямо с рабочего стола."
                 android:textColor="@color/lapp_muted"
                 android:textSize="12.5sp" />
 
@@ -498,14 +624,14 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 style="@style/SectionLabel"
-                android:text="ФОНОВАЯ РАБОТА" />
+                android:text="ФОНОВАЯ РАБОТА И АВТОСТАТУС" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
                 android:lineSpacingExtra="2dp"
-                android:text="Чтобы виджет обновлялся сразу, не закрывай приложение из недавних и разреши работу в фоне (без ограничений батареи). На Samsung: Настройки → Батарея → Ограничения в фоне → снять ограничение."
+                android:text="Чтобы виджет и автостатус работали сразу, не закрывай приложение из недавних и разреши работу в фоне (без ограничений батареи). На Samsung: Настройки → Батарея → Ограничения в фоне → снять ограничение."
                 android:textColor="@color/lapp_muted"
                 android:textSize="12.5sp" />
 
@@ -523,9 +649,8 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
             android:gravity="center"
-            android:text="LAPPLAND SYNC · статусы через ntfy.sh"
+            android:text="LAPPLAND SYNC · v2.0 · статусы через ntfy.sh"
             android:textColor="@color/lapp_dim"
             android:textSize="10.5sp" />
     </LinearLayout>
 </ScrollView>
-

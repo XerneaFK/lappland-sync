@@ -31,10 +31,15 @@ public final class Ntfy {
         try {
             String action = AppState.getMyAction(ctx);
             JSONObject o = new JSONObject();
-            o.put("v", 1);
+            String avatar = AppState.getAvatar(ctx);
+            o.put("v", 2);
             o.put("uid", AppState.getUid(ctx));
             o.put("name", AppState.getName(ctx));
-            o.put("avatar", AppState.getAvatar(ctx));
+            o.put("avatar", avatar);
+            if ("custom".equals(avatar)) {
+                String data = AppState.getMyAvatarData(ctx);
+                if (!data.isEmpty()) o.put("avatarData", data);
+            }
             o.put("action", action);
             o.put("label", Actions.label(action));
             o.put("emoji", Actions.emoji(action));
