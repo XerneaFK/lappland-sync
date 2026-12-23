@@ -30,7 +30,7 @@ public final class Ntfy {
     /** Максимум текстового сообщения ntfy — 4096 байт. Оставляем запас под JSON. */
     private static final int MAX_TEXT_BYTES = 3950;
     private static final int PHOTO_CHUNK = 3000;
-    private static final int PHOTO_MAX_CHUNKS = 30;
+    private static final int PHOTO_MAX_CHUNKS = 40;
 
     public static String buildPayload(Context ctx) {
         try {

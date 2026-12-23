@@ -44,7 +44,6 @@ public class ActionPickerActivity extends Activity {
     }
 
     private void pick(String id) {
-        PhotoUtil.clearLocal(this);
         AppState.setMyAction(this, id);
         AutoStatus.onManualAction(this);
         ActionUsage.record(this, id);

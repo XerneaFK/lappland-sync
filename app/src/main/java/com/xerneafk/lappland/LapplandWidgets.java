@@ -72,6 +72,13 @@ public final class LapplandWidgets {
         return PendingIntent.getActivity(ctx, 2004, i, piFlags());
     }
 
+    private static PendingIntent photoViewerIntent(Context ctx, boolean self) {
+        Intent i = new Intent(ctx, PhotoViewerActivity.class);
+        i.putExtra(PhotoViewerActivity.EXTRA_SELF, self);
+        i.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        return PendingIntent.getActivity(ctx, self ? 2005 : 2006, i, piFlags());
+    }
+
     private static PendingIntent refreshIntent(Context ctx) {
         Intent i = new Intent(ctx, LapplandWidgetProvider.class).setAction(ACTION_REFRESH);
         return PendingIntent.getBroadcast(ctx, 2000, i, piFlags());
@@ -113,6 +120,7 @@ public final class LapplandWidgets {
 
         if (pName.isEmpty()) pName = paired ? "ЖДЁМ ДРУГА" : "НЕТ ПАРЫ";
         rv.setTextViewText(R.id.wPartnerName, pName.toUpperCase());
+        Bitmap partnerPhoto = null;
         if (pLabel.isEmpty()) {
             if (paired) {
                 rv.setTextViewText(R.id.wPartnerAction, "пока тишина");
@@ -125,7 +133,7 @@ public final class LapplandWidgets {
         } else {
             rv.setTextViewText(R.id.wPartnerAction, pLabel);
             rv.setTextViewText(R.id.wPartnerTime, "обновлено " + relTime(System.currentTimeMillis() - pTs));
-            Bitmap partnerPhoto = PhotoUtil.hasPartnerPhoto(ctx) ? PhotoUtil.partnerBitmap(ctx, 256) : null;
+            partnerPhoto = PhotoUtil.hasPartnerPhoto(ctx) ? PhotoUtil.partnerBitmap(ctx, 384) : null;
             if (partnerPhoto != null) {
                 rv.setImageViewBitmap(R.id.wPartnerSticker, partnerPhoto);
             } else {
@@ -151,6 +159,11 @@ public final class LapplandWidgets {
         rv.setOnClickPendingIntent(R.id.wQuickMore, pickerIntent(ctx));
         rv.setOnClickPendingIntent(R.id.wRefresh, refreshIntent(ctx));
         rv.setOnClickPendingIntent(R.id.wPhotoBtn, photoIntent(ctx));
+        rv.setTextViewText(R.id.wPhotoTitle, selfPhoto != null ? "ЗАМЕНИТЬ ФОТО" : "СФОТОГРАФИРОВАТЬ");
+        rv.setOnClickPendingIntent(R.id.wSelfSticker,
+                selfPhoto != null ? photoViewerIntent(ctx, true) : openAppIntent(ctx));
+        rv.setOnClickPendingIntent(R.id.wPartnerSticker,
+                partnerPhoto != null ? photoViewerIntent(ctx, false) : openAppIntent(ctx));
         rv.setOnClickPendingIntent(R.id.wStatusBtn, statusManagerIntent(ctx));
         rv.setOnClickPendingIntent(R.id.wSelfBox, openAppIntent(ctx));
         rv.setOnClickPendingIntent(R.id.wPartnerBox, openAppIntent(ctx));

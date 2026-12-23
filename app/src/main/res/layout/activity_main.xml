@@ -91,7 +91,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginLeft="7dp"
-                        android:text="LAPPLAND SYNC · v2.1"
+                        android:text="LAPPLAND SYNC · v2.2"
                         android:textColor="@color/lapp_dim"
                         android:textSize="10sp" />
                 </LinearLayout>
@@ -421,6 +421,14 @@
             </LinearLayout>
         </LinearLayout>
 
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="Нажми на фото (своё или друга), чтобы открыть его в большом окне и скачать."
+            android:textColor="@color/lapp_dim"
+            android:textSize="10.5sp" />
+
         <!-- PROFILE -->
         <LinearLayout
             android:layout_width="match_parent"
@@ -559,7 +567,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
                 android:lineSpacingExtra="2dp"
-                android:text="Создай свой статус или сними фото прямо сейчас. Свой статус появится в списке действий, а фото заменит стикер и покажет другу, чем ты занят."
+                android:text="Создай свой статус или сними фото прямо сейчас. Фото заменит стикер и покажет другу, чем ты занят; при смене действия оно не исчезает. Нажми на снимок, чтобы открыть его в большом окне и скачать."
                 android:textColor="@color/lapp_muted"
                 android:textSize="12.5sp" />
 
@@ -599,20 +607,37 @@
                 android:scaleType="centerInside"
                 android:visibility="gone" />
 
-            <TextView
-                android:id="@+id/removePhotoBtn"
+            <LinearLayout
+                android:id="@+id/photoButtonsRow"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                style="@style/BtnDark"
-                android:text="УБРАТЬ ФОТО"
-                android:visibility="gone" />
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/openPhotoBtn"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    style="@style/BtnDark"
+                    android:text="ОТКРЫТЬ ФОТО" />
+
+                <TextView
+                    android:id="@+id/removePhotoBtn"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="8dp"
+                    android:layout_weight="1"
+                    style="@style/BtnDark"
+                    android:text="УБРАТЬ ФОТО" />
+            </LinearLayout>
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:text="Фото хранится у тебя, друг получает сжатую копию. Новый статус или «Убрать фото» сбрасывают снимок."
+                android:text="Фото остаётся при смене действия; заменить его можно кнопкой «Заменить фото», убрать — «Убрать фото». Нажми на снимок или «Открыть фото» — откроется большое окно, где его можно скачать."
                 android:textColor="@color/lapp_dim"
                 android:textSize="10.5sp" />
         </LinearLayout>
@@ -660,7 +685,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
                 android:lineSpacingExtra="2dp"
-                android:text="Виджет больше: слева — ты, справа — друг. Внизу — четыре быстрых действия и «⋯» с полным списком, а также кнопки «СФОТОГРАФИРОВАТЬ» и «СТАТУСЫ»: сними фото прямо сейчас или создай/удали свой статус, не открывая приложение."
+                android:text="Виджет больше: слева — ты, справа — друг. Внизу — четыре быстрых действия и «⋯» с полным списком, а также кнопки «ЗАМЕНИТЬ ФОТО» и «СТАТУСЫ»: сними фото прямо сейчас или создай/удали свой статус, не открывая приложение. Нажми на фото — откроется большое окно, где его можно скачать."
                 android:textColor="@color/lapp_muted"
                 android:textSize="12.5sp" />
 
@@ -736,7 +761,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
             android:gravity="center"
-            android:text="LAPPLAND SYNC · v2.1 · статусы через ntfy.sh"
+            android:text="LAPPLAND SYNC · v2.2 · статусы через ntfy.sh"
             android:textColor="@color/lapp_dim"
             android:textSize="10.5sp" />
     </LinearLayout>

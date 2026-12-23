@@ -39,9 +39,9 @@ public class MainActivity extends android.app.Activity {
 
     private TextView syncDot, createPairBtn, joinBtn, shareBtn, copyBtn, unpairBtn;
     private TextView addWidgetBtn, previewWidgetBtn, batteryBtn, customAvatarBtn;
-    private TextView manageStatusesBtn, takePhotoBtn, removePhotoBtn;
+    private TextView manageStatusesBtn, takePhotoBtn, openPhotoBtn, removePhotoBtn;
     private TextView pairCodeText, pairStatusText, autoStatus, usageAccessBtn;
-    private LinearLayout pairNotReady, pairReady, avatarRow, actionGrid;
+    private LinearLayout pairNotReady, pairReady, avatarRow, actionGrid, photoButtonsRow;
     private EditText joinCodeEdit, nameEdit;
     private ImageView myAvatar, mySticker, partnerAvatar, partnerSticker, myPhotoPreview;
     private TextView myName, myAction, partnerName, partnerAction, partnerTime;
@@ -92,6 +92,8 @@ public class MainActivity extends android.app.Activity {
         customAvatarBtn = findViewById(R.id.customAvatarBtn);
         manageStatusesBtn = findViewById(R.id.manageStatusesBtn);
         takePhotoBtn = findViewById(R.id.takePhotoBtn);
+        openPhotoBtn = findViewById(R.id.openPhotoBtn);
+        photoButtonsRow = findViewById(R.id.photoButtonsRow);
         removePhotoBtn = findViewById(R.id.removePhotoBtn);
         myPhotoPreview = findViewById(R.id.myPhotoPreview);
         pairCodeText = findViewById(R.id.pairCodeText);
@@ -151,6 +153,8 @@ public class MainActivity extends android.app.Activity {
         usageAccessBtn.setOnClickListener(v -> openUsageAccessSettings());
         manageStatusesBtn.setOnClickListener(v -> startActivity(new Intent(this, StatusManagerActivity.class)));
         takePhotoBtn.setOnClickListener(v -> startActivity(new Intent(this, PhotoCaptureActivity.class)));
+        openPhotoBtn.setOnClickListener(v -> openSelfPhoto());
+        myPhotoPreview.setOnClickListener(v -> openSelfPhoto());
         removePhotoBtn.setOnClickListener(v -> removePhoto());
 
         refreshAll();
@@ -309,8 +313,13 @@ public class MainActivity extends android.app.Activity {
         Bitmap selfPhoto = PhotoUtil.hasSelfPhoto(this) ? PhotoUtil.selfBitmap(this, 256) : null;
         if (selfPhoto != null) {
             mySticker.setImageBitmap(selfPhoto);
+            mySticker.setContentDescription("Открыть своё фото");
+            mySticker.setOnClickListener(v -> openSelfPhoto());
         } else {
             mySticker.setImageResource(Art.actionSticker(actionId));
+            mySticker.setContentDescription("Твоё действие");
+            mySticker.setOnClickListener(null);
+            mySticker.setClickable(false);
         }
         ActionGrid.mark(actionChips, actionId);
         AvatarUtil.bindApp(this, myAvatar, AppState.getAvatar(this), true);
@@ -328,6 +337,9 @@ public class MainActivity extends android.app.Activity {
             partnerTime.setText(paired ? "друг ещё не выбрал" : "");
             partnerSticker.setVisibility(View.VISIBLE);
             partnerSticker.setImageResource(R.drawable.ava_empty);
+            partnerSticker.setContentDescription("Действие друга");
+            partnerSticker.setOnClickListener(null);
+            partnerSticker.setClickable(false);
         } else {
             partnerAction.setText(pLabel);
             partnerTime.setText(pTs > 0 ? LapplandWidgets.relTime(System.currentTimeMillis() - pTs) : "");
@@ -335,8 +347,13 @@ public class MainActivity extends android.app.Activity {
             Bitmap partnerPhoto = PhotoUtil.hasPartnerPhoto(this) ? PhotoUtil.partnerBitmap(this, 256) : null;
             if (partnerPhoto != null) {
                 partnerSticker.setImageBitmap(partnerPhoto);
+                partnerSticker.setContentDescription("Открыть фото друга");
+                partnerSticker.setOnClickListener(v -> openPartnerPhoto());
             } else {
                 partnerSticker.setImageResource(Art.actionSticker(pAction));
+                partnerSticker.setContentDescription("Действие друга");
+                partnerSticker.setOnClickListener(null);
+                partnerSticker.setClickable(false);
             }
         }
         AvatarUtil.bindApp(this, partnerAvatar, pAvatar, false);
@@ -358,14 +375,27 @@ public class MainActivity extends android.app.Activity {
 
     private void refreshPhotoUi() {
         boolean has = PhotoUtil.hasSelfPhoto(this);
-        removePhotoBtn.setVisibility(has ? View.VISIBLE : View.GONE);
+        photoButtonsRow.setVisibility(has ? View.VISIBLE : View.GONE);
         myPhotoPreview.setVisibility(has ? View.VISIBLE : View.GONE);
+        takePhotoBtn.setText(has ? "ЗАМЕНИТЬ ФОТО" : "ФОТО СЕЙЧАС");
         if (has) {
             Bitmap preview = PhotoUtil.selfBitmap(this, 480);
             if (preview != null) myPhotoPreview.setImageBitmap(preview);
         } else {
             myPhotoPreview.setImageDrawable(null);
         }
+    }
+
+    private void openSelfPhoto() {
+        if (!PhotoUtil.hasSelfPhoto(this)) return;
+        startActivity(new Intent(this, PhotoViewerActivity.class)
+                .putExtra(PhotoViewerActivity.EXTRA_SELF, true));
+    }
+
+    private void openPartnerPhoto() {
+        if (!PhotoUtil.hasPartnerPhoto(this)) return;
+        startActivity(new Intent(this, PhotoViewerActivity.class)
+                .putExtra(PhotoViewerActivity.EXTRA_SELF, false));
     }
 
     private void removePhoto() {
@@ -406,17 +436,13 @@ public class MainActivity extends android.app.Activity {
     }
 
     private void onActionPicked(String id) {
-        PhotoUtil.clearLocal(this);
         AppState.setMyAction(this, id);
         AutoStatus.onManualAction(this);
         ActionUsage.record(this, id);
-        ActionGrid.mark(actionChips, id);
-        String label = Statuses.label(this, id);
-        myAction.setText(label);
-        mySticker.setImageResource(Art.actionSticker(id));
-        refreshPhotoUi();
+        // Статус сменился, но фото остаётся — просто обновляем интерфейс.
+        refreshDynamic();
         publishNow();
-        Toast.makeText(this, "Ты: " + label, Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, "Ты: " + Statuses.label(this, id), Toast.LENGTH_SHORT).show();
     }
 
     private void createPair() {

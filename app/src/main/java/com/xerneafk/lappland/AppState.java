@@ -61,10 +61,8 @@ public final class AppState {
     }
 
     public static void setMyAction(Context c, String id) {
-        String norm = Statuses.normalize(c, id);
-        String old = prefs(c).getString("myAction", Actions.DEFAULT_ACTION);
-        if (!norm.equals(old)) PhotoUtil.clearLocal(c);
-        prefs(c).edit().putString("myAction", norm).apply();
+        // Фото намеренно не сбрасываем: его можно заменить или убрать только вручную.
+        prefs(c).edit().putString("myAction", Statuses.normalize(c, id)).apply();
     }
 
     public static String getMyPhotoData(Context c) {

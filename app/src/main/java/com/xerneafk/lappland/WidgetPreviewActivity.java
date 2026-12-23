@@ -63,6 +63,11 @@ public class WidgetPreviewActivity extends Activity {
 
         try {
             View widget = rv.apply(this, frame);
+            // В предпросмотре фото — демонстрационные; не открываем по ним реальный просмотрщик.
+            View sampleSelf = widget.findViewById(R.id.wSelfSticker);
+            if (sampleSelf != null) sampleSelf.setOnClickListener(v -> {});
+            View samplePartner = widget.findViewById(R.id.wPartnerSticker);
+            if (samplePartner != null) samplePartner.setOnClickListener(v -> {});
             frame.addView(widget, new FrameLayout.LayoutParams(
                     FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         } catch (Exception e) {

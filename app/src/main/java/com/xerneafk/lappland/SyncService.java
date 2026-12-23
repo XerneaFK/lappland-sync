@@ -186,7 +186,7 @@ public class SyncService extends Service {
             int n = p.optInt("n", 0);
             int i = p.optInt("i", -1);
             String part = p.optString("d", "");
-            if (pid.isEmpty() || n < 1 || n > 30 || i < 0 || i >= n || part.isEmpty()) return;
+            if (pid.isEmpty() || n < 1 || n > 40 || i < 0 || i >= n || part.isEmpty()) return;
             PhotoAssembly a = photoAssemblies.get(pid);
             if (a == null || a.parts.length != n) {
                 a = new PhotoAssembly(n);

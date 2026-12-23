@@ -54,6 +54,12 @@
             android:theme="@style/PhotoCaptureTheme" />
 
         <activity
+            android:name=".PhotoViewerActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:theme="@style/PickerTheme" />
+
+        <activity
             android:name=".WidgetPreviewActivity"
             android:exported="false" />
 

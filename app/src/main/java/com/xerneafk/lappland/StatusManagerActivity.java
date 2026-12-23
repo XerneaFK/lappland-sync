@@ -132,7 +132,6 @@ public class StatusManagerActivity extends Activity {
     }
 
     private void selectStatus(String id) {
-        PhotoUtil.clearLocal(this);
         AppState.setMyAction(this, id);
         AutoStatus.onManualAction(this);
         ActionUsage.record(this, id);
@@ -163,7 +162,6 @@ public class StatusManagerActivity extends Activity {
             return;
         }
         if (wasActive) {
-            PhotoUtil.clearLocal(this);
             AppState.setMyAction(this, "busy");
             AutoStatus.onManualAction(this);
             if (AppState.isPaired(this)) Ntfy.publishAsync(this);

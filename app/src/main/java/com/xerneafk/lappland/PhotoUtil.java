@@ -1,5 +1,6 @@
 package com.xerneafk.lappland;
 
+import android.content.ContentValues;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -10,8 +11,11 @@ import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
 import android.media.ExifInterface;
+import android.media.MediaScannerConnection;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Environment;
+import android.provider.MediaStore;
 import android.util.Base64;
 
 import java.io.ByteArrayOutputStream;
@@ -19,14 +23,20 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.io.OutputStream;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
 
 /** Фото «прямо сейчас»: локальный снимок и сжатая копия для передачи другу. */
 public final class PhotoUtil {
     private PhotoUtil() {}
 
     private static final String FILE_NAME = "status_photo.jpg";
-    private static final int FULL_SIZE = 512;
-    private static final int THUMB_SIZE = 256;
+    // Оригинал для просмотра/скачивания на своём телефоне.
+    private static final int FULL_SIZE = 1024;
+    // Сжатая копия, которая уходит другу частями через ntfy.
+    private static final int THUMB_SIZE = 384;
     private static final int THUMB_QUALITY = 48;
 
     public static File photoFile(Context c) {
@@ -159,6 +169,85 @@ public final class PhotoUtil {
     public static Bitmap partnerBitmap(Context c, int px) {
         Bitmap s = partnerSquare(c);
         return s == null ? null : rounded(s, px);
+    }
+
+    /**
+     * Сохраняет доступную копию фото в Pictures/LapplandSync.
+     * Возвращает имя файла или null при ошибке.
+     */
+    public static String saveToGallery(Context c, boolean self) {
+        byte[] bytes = self ? selfBytes(c) : partnerBytes(c);
+        if (bytes == null || bytes.length == 0) return null;
+        String stamp = new SimpleDateFormat("yyyyMMdd_HHmmss_SSS", Locale.US).format(new Date());
+        String name = "lappland_" + (self ? "self_" : "friend_") + stamp + ".jpg";
+        try {
+            if (Build.VERSION.SDK_INT >= 29) {
+                ContentValues values = new ContentValues();
+                values.put(MediaStore.Images.Media.DISPLAY_NAME, name);
+                values.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
+                values.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/LapplandSync");
+                Uri uri = c.getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);
+                if (uri == null) return null;
+                try (OutputStream os = c.getContentResolver().openOutputStream(uri)) {
+                    if (os == null) {
+                        c.getContentResolver().delete(uri, null, null);
+                        return null;
+                    }
+                    os.write(bytes);
+                    os.flush();
+                } catch (Exception e) {
+                    try { c.getContentResolver().delete(uri, null, null); } catch (Exception ignored) {}
+                    return null;
+                }
+                return name;
+            } else {
+                File dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "LapplandSync");
+                if (!dir.exists() && !dir.mkdirs()) return null;
+                File out = new File(dir, name);
+                try (FileOutputStream fos = new FileOutputStream(out)) {
+                    fos.write(bytes);
+                    fos.flush();
+                }
+                MediaScannerConnection.scanFile(c, new String[]{out.getAbsolutePath()}, new String[]{"image/jpeg"}, null);
+                return name;
+            }
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private static byte[] selfBytes(Context c) {
+        File f = photoFile(c);
+        if (f.exists()) {
+            try (FileInputStream fis = new FileInputStream(f)) {
+                return readFully(fis);
+            } catch (Exception ignored) {}
+        }
+        String b64 = AppState.getMyPhotoData(c);
+        if (b64.isEmpty()) return null;
+        try {
+            return Base64.decode(b64, Base64.DEFAULT);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private static byte[] partnerBytes(Context c) {
+        String b64 = AppState.getPartnerPhotoData(c);
+        if (b64.isEmpty()) return null;
+        try {
+            return Base64.decode(b64, Base64.DEFAULT);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private static byte[] readFully(InputStream in) throws Exception {
+        ByteArrayOutputStream bos = new ByteArrayOutputStream();
+        byte[] buf = new byte[8192];
+        int n;
+        while ((n = in.read(buf)) > 0) bos.write(buf, 0, n);
+        return bos.toByteArray();
     }
 
     private static int readRotation(Context c, Uri uri) {
