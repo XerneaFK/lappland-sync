@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">Lappland Sync</string>
     <string name="widget_name">Lappland — статусы</string>
-    <string name="widget_desc">Слева ты, справа друг, внизу частые действия. Стикеры и аватарки Лапланд.</string>
+    <string name="widget_desc">Слева ты, справа друг, внизу быстрые действия, камера и свои статусы. Стикеры и аватарки Лапланд.</string>
     <string name="channel_name">Синхронизация</string>
     <string name="channel_desc">Фоновое обновление статуса друга и автостатус</string>
     <string name="notif_title">LAPPLAND SYNC</string>

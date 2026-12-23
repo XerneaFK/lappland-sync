@@ -17,6 +17,9 @@ import android.util.Log;
 
 import org.json.JSONObject;
 
+import java.util.HashMap;
+import java.util.Map;
+
 /** Фоновый приём статусов друга через поток ntfy.sh. */
 public class SyncService extends Service {
     private static final String TAG = "LapplandSync";
@@ -29,6 +32,17 @@ public class SyncService extends Service {
     private Thread subThread;
     private Handler autoHandler;
     private boolean screenReceiverRegistered = false;
+
+    private static final class PhotoAssembly {
+        final String[] parts;
+        int have = 0;
+
+        PhotoAssembly(int n) {
+            parts = new String[n];
+        }
+    }
+
+    private final Map<String, PhotoAssembly> photoAssemblies = new HashMap<>();
 
     private final BroadcastReceiver screenReceiver = new BroadcastReceiver() {
         @Override
@@ -151,15 +165,61 @@ public class SyncService extends Service {
 
     private void handlePayload(JSONObject p) {
         try {
+            if ("ph".equals(p.optString("t", ""))) {
+                handlePhotoChunk(p);
+                return;
+            }
             if (!AppState.applyPartner(this, p)) return;
             LapplandWidgets.updateAll(this);
             updateNotification();
-            Intent bi = new Intent(BROADCAST_STATE);
-            bi.setPackage(getPackageName());
-            sendBroadcast(bi);
+            broadcastState();
         } catch (Exception e) {
             Log.w(TAG, "handle: " + e);
         }
+    }
+
+    private void handlePhotoChunk(JSONObject p) {
+        try {
+            String uid = p.optString("uid", "");
+            if (uid.isEmpty() || uid.equals(AppState.getUid(this))) return;
+            String pid = p.optString("pid", "");
+            int n = p.optInt("n", 0);
+            int i = p.optInt("i", -1);
+            String part = p.optString("d", "");
+            if (pid.isEmpty() || n < 1 || n > 30 || i < 0 || i >= n || part.isEmpty()) return;
+            PhotoAssembly a = photoAssemblies.get(pid);
+            if (a == null || a.parts.length != n) {
+                a = new PhotoAssembly(n);
+                photoAssemblies.put(pid, a);
+            }
+            if (a.parts[i] == null) {
+                a.parts[i] = part;
+                a.have++;
+            }
+            if (a.have < n) return;
+            StringBuilder sb = new StringBuilder();
+            for (String s : a.parts) {
+                if (s == null) return;
+                sb.append(s);
+            }
+            photoAssemblies.remove(pid);
+            String data = sb.toString();
+            if (data.length() > 200000) return;
+            boolean applied = AppState.setPartnerPhotoPending(this, pid, data);
+            if (applied) {
+                LapplandWidgets.updateAll(this);
+                updateNotification();
+                broadcastState();
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "photo chunk: " + e);
+        }
+    }
+
+    private void broadcastState() {
+        Intent bi = new Intent(BROADCAST_STATE);
+        bi.setPackage(getPackageName());
+        sendBroadcast(bi);
     }
 
     private void updateNotification() {
@@ -173,7 +233,8 @@ public class SyncService extends Service {
         String label = AppState.getPartnerLabel(this);
         String text = label.isEmpty()
                 ? getString(R.string.notif_wait)
-                : "Друг: " + AppState.getPartnerEmoji(this) + " " + label;
+                : "Друг: " + AppState.getPartnerEmoji(this) + " " + label
+                + (PhotoUtil.hasPartnerPhoto(this) ? " · фото" : "");
         Intent open = new Intent(this, MainActivity.class);
         open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         int piFlags = PendingIntent.FLAG_UPDATE_CURRENT;

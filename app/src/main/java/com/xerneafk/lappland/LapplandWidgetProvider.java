@@ -24,7 +24,8 @@ public class LapplandWidgetProvider extends AppWidgetProvider {
         final String action = intent.getAction();
         if (LapplandWidgets.ACTION_SET_ACTION.equals(action)) {
             String id = intent.getStringExtra(LapplandWidgets.EXTRA_ACTION);
-            if (id != null && Actions.indexOf(id) >= 0) {
+            if (id != null && Statuses.isKnown(context, id)) {
+                PhotoUtil.clearLocal(context);
                 AppState.setMyAction(context, id);
                 AutoStatus.onManualAction(context);
                 ActionUsage.record(context, id);

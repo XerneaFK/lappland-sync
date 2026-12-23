@@ -45,6 +45,7 @@ public final class Art {
         if ("shower".equals(id)) return R.drawable.act_shower;
         if ("chill".equals(id)) return R.drawable.act_chill;
         if ("busy".equals(id)) return R.drawable.act_busy;
-        return R.drawable.act_busy;
+        // пользовательские статусы и неизвестные id с чужих устройств
+        return R.drawable.act_custom;
     }
 }

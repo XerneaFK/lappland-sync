@@ -56,11 +56,39 @@ public final class AppState {
     }
 
     public static String getMyAction(Context c) {
-        return Actions.normalize(prefs(c).getString("myAction", Actions.DEFAULT_ACTION));
+        String v = prefs(c).getString("myAction", Actions.DEFAULT_ACTION);
+        return Statuses.isKnown(c, v) ? v : Actions.DEFAULT_ACTION;
     }
 
     public static void setMyAction(Context c, String id) {
-        prefs(c).edit().putString("myAction", Actions.normalize(id)).apply();
+        String norm = Statuses.normalize(c, id);
+        String old = prefs(c).getString("myAction", Actions.DEFAULT_ACTION);
+        if (!norm.equals(old)) PhotoUtil.clearLocal(c);
+        prefs(c).edit().putString("myAction", norm).apply();
+    }
+
+    public static String getMyPhotoData(Context c) {
+        return prefs(c).getString("myPhotoData", "");
+    }
+
+    public static void setMyPhotoData(Context c, String base64) {
+        prefs(c).edit().putString("myPhotoData", base64 == null ? "" : base64).apply();
+    }
+
+    public static String getMyPhotoId(Context c) {
+        return prefs(c).getString("myPhotoId", "");
+    }
+
+    public static void setMyPhotoId(Context c, String id) {
+        prefs(c).edit().putString("myPhotoId", id == null ? "" : id).apply();
+    }
+
+    public static boolean isMyPhotoNeedsUpload(Context c) {
+        return prefs(c).getBoolean("myPhotoNeedsUpload", false);
+    }
+
+    public static void setMyPhotoNeedsUpload(Context c, boolean v) {
+        prefs(c).edit().putBoolean("myPhotoNeedsUpload", v).apply();
     }
 
     public static String getRoom(Context c) {
@@ -69,12 +97,15 @@ public final class AppState {
 
     /** Устанавливает комнату и сбрасывает данные друга. */
     public static void setRoom(Context c, String room) {
-        prefs(c).edit()
+        SharedPreferences.Editor ed = prefs(c).edit()
                 .putString("room", room)
                 .remove("partnerName").remove("partnerAvatar").remove("partnerAction")
                 .remove("partnerLabel").remove("partnerEmoji").remove("partnerTs")
                 .remove("partnerSeen").remove("partnerAvatarData")
-                .apply();
+                .remove("partnerPhotoId").remove("partnerPhotoData")
+                .remove("partnerPhotoPendingId").remove("partnerPhotoPendingData");
+        if (!getMyPhotoData(c).isEmpty()) ed.putBoolean("myPhotoNeedsUpload", true);
+        ed.apply();
     }
 
     public static String getPartnerName(Context c) { return prefs(c).getString("partnerName", ""); }
@@ -90,6 +121,24 @@ public final class AppState {
     public static String getPartnerAction(Context c) { return prefs(c).getString("partnerAction", ""); }
     public static long getPartnerTs(Context c) { return prefs(c).getLong("partnerTs", 0L); }
     public static long getPartnerSeen(Context c) { return prefs(c).getLong("partnerSeen", 0L); }
+    public static String getPartnerPhotoId(Context c) { return prefs(c).getString("partnerPhotoId", ""); }
+    public static String getPartnerPhotoData(Context c) { return prefs(c).getString("partnerPhotoData", ""); }
+
+    /**
+     * Складывает принятые по частям фото друга. Если статус с этим pid уже пришёл,
+     * сразу возвращает true — сервис обновит виджет и приложение.
+     */
+    public static boolean setPartnerPhotoPending(Context c, String pid, String data) {
+        SharedPreferences p = prefs(c);
+        String curId = p.getString("partnerPhotoId", "");
+        boolean applyNow = pid.equals(curId);
+        SharedPreferences.Editor ed = p.edit()
+                .putString("partnerPhotoPendingId", pid)
+                .putString("partnerPhotoPendingData", data);
+        if (applyNow) ed.putString("partnerPhotoData", data);
+        ed.apply();
+        return applyNow;
+    }
 
     /** Применяет сообщение друга. Возвращает true, если что-то обновилось. */
     public static boolean applyPartner(Context c, JSONObject p) {
@@ -124,6 +173,19 @@ public final class AppState {
         } else {
             avatarData = "";
         }
+        String pid = p.optString("pid", "");
+        String pendingId = prefs(c).getString("partnerPhotoPendingId", "");
+        String pendingData = prefs(c).getString("partnerPhotoPendingData", "");
+        String photoData = "";
+        if (!pid.isEmpty()) {
+            String curId = getPartnerPhotoId(c);
+            String curData = getPartnerPhotoData(c);
+            if (pid.equals(curId) && !curData.isEmpty()) {
+                photoData = curData;
+            } else if (pid.equals(pendingId)) {
+                photoData = pendingData;
+            }
+        }
         prefs(c).edit()
                 .putString("partnerName", name)
                 .putString("partnerAvatar", avatar)
@@ -133,6 +195,8 @@ public final class AppState {
                 .putString("partnerEmoji", emoji)
                 .putLong("partnerTs", ts)
                 .putLong("partnerSeen", System.currentTimeMillis())
+                .putString("partnerPhotoId", pid)
+                .putString("partnerPhotoData", photoData)
                 .apply();
         return true;
     }
@@ -143,6 +207,8 @@ public final class AppState {
                 .remove("partnerName").remove("partnerAvatar").remove("partnerAction")
                 .remove("partnerLabel").remove("partnerEmoji").remove("partnerTs")
                 .remove("partnerSeen").remove("partnerAvatarData")
+                .remove("partnerPhotoId").remove("partnerPhotoData")
+                .remove("partnerPhotoPendingId").remove("partnerPhotoPendingData")
                 .apply();
     }
 

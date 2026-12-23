@@ -11,6 +11,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -38,10 +39,11 @@ public class MainActivity extends android.app.Activity {
 
     private TextView syncDot, createPairBtn, joinBtn, shareBtn, copyBtn, unpairBtn;
     private TextView addWidgetBtn, previewWidgetBtn, batteryBtn, customAvatarBtn;
+    private TextView manageStatusesBtn, takePhotoBtn, removePhotoBtn;
     private TextView pairCodeText, pairStatusText, autoStatus, usageAccessBtn;
     private LinearLayout pairNotReady, pairReady, avatarRow, actionGrid;
     private EditText joinCodeEdit, nameEdit;
-    private ImageView myAvatar, mySticker, partnerAvatar, partnerSticker;
+    private ImageView myAvatar, mySticker, partnerAvatar, partnerSticker, myPhotoPreview;
     private TextView myName, myAction, partnerName, partnerAction, partnerTime;
     private ImageView customSlot;
     private Switch autoSwitch;
@@ -49,6 +51,7 @@ public class MainActivity extends android.app.Activity {
     private final HashMap<String, ImageView> avatarChips = new HashMap<>();
     private boolean updatingName = false;
     private boolean updatingAuto = false;
+    private String gridSignature = "";
     private final Handler handler = new Handler(Looper.getMainLooper());
 
     private final Runnable publishTask = () -> {
@@ -87,6 +90,10 @@ public class MainActivity extends android.app.Activity {
         previewWidgetBtn = findViewById(R.id.previewWidgetBtn);
         batteryBtn = findViewById(R.id.batteryBtn);
         customAvatarBtn = findViewById(R.id.customAvatarBtn);
+        manageStatusesBtn = findViewById(R.id.manageStatusesBtn);
+        takePhotoBtn = findViewById(R.id.takePhotoBtn);
+        removePhotoBtn = findViewById(R.id.removePhotoBtn);
+        myPhotoPreview = findViewById(R.id.myPhotoPreview);
         pairCodeText = findViewById(R.id.pairCodeText);
         pairStatusText = findViewById(R.id.pairStatusText);
         autoStatus = findViewById(R.id.autoStatus);
@@ -109,8 +116,7 @@ public class MainActivity extends android.app.Activity {
         partnerTime = findViewById(R.id.partnerTime);
 
         buildAvatarRow();
-        actionChips.clear();
-        actionChips.putAll(ActionGrid.build(this, actionGrid, AppState.getMyAction(this), this::onActionPicked));
+        buildActionGrid();
 
         nameEdit.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
@@ -143,6 +149,9 @@ public class MainActivity extends android.app.Activity {
         batteryBtn.setOnClickListener(v -> openBatterySettings());
         customAvatarBtn.setOnClickListener(v -> pickAvatar());
         usageAccessBtn.setOnClickListener(v -> openUsageAccessSettings());
+        manageStatusesBtn.setOnClickListener(v -> startActivity(new Intent(this, StatusManagerActivity.class)));
+        takePhotoBtn.setOnClickListener(v -> startActivity(new Intent(this, PhotoCaptureActivity.class)));
+        removePhotoBtn.setOnClickListener(v -> removePhoto());
 
         refreshAll();
         if (AppState.isPaired(this)) SyncService.ensure(this);
@@ -272,6 +281,12 @@ public class MainActivity extends android.app.Activity {
         }
     }
 
+    private void buildActionGrid() {
+        actionChips.clear();
+        gridSignature = Statuses.signature(this);
+        actionChips.putAll(ActionGrid.build(this, actionGrid, AppState.getMyAction(this), this::onActionPicked));
+    }
+
     private void refreshAll() {
         String name = AppState.getName(this);
         updatingName = true;
@@ -280,6 +295,9 @@ public class MainActivity extends android.app.Activity {
         myName.setText(name);
         AvatarUtil.bindApp(this, myAvatar, AppState.getAvatar(this), true);
         markAvatars(AppState.getAvatar(this));
+        if (!Statuses.signature(this).equals(gridSignature)) {
+            buildActionGrid();
+        }
         ActionGrid.mark(actionChips, AppState.getMyAction(this));
         refreshDynamic();
     }
@@ -287,8 +305,13 @@ public class MainActivity extends android.app.Activity {
     private void refreshDynamic() {
         boolean paired = AppState.isPaired(this);
         String actionId = AppState.getMyAction(this);
-        myAction.setText(Actions.label(actionId));
-        mySticker.setImageResource(Art.actionSticker(actionId));
+        myAction.setText(Statuses.label(this, actionId));
+        Bitmap selfPhoto = PhotoUtil.hasSelfPhoto(this) ? PhotoUtil.selfBitmap(this, 256) : null;
+        if (selfPhoto != null) {
+            mySticker.setImageBitmap(selfPhoto);
+        } else {
+            mySticker.setImageResource(Art.actionSticker(actionId));
+        }
         ActionGrid.mark(actionChips, actionId);
         AvatarUtil.bindApp(this, myAvatar, AppState.getAvatar(this), true);
         myName.setText(AppState.getName(this));
@@ -309,9 +332,15 @@ public class MainActivity extends android.app.Activity {
             partnerAction.setText(pLabel);
             partnerTime.setText(pTs > 0 ? LapplandWidgets.relTime(System.currentTimeMillis() - pTs) : "");
             partnerSticker.setVisibility(View.VISIBLE);
-            partnerSticker.setImageResource(Art.actionSticker(pAction));
+            Bitmap partnerPhoto = PhotoUtil.hasPartnerPhoto(this) ? PhotoUtil.partnerBitmap(this, 256) : null;
+            if (partnerPhoto != null) {
+                partnerSticker.setImageBitmap(partnerPhoto);
+            } else {
+                partnerSticker.setImageResource(Art.actionSticker(pAction));
+            }
         }
         AvatarUtil.bindApp(this, partnerAvatar, pAvatar, false);
+        refreshPhotoUi();
 
         pairNotReady.setVisibility(paired ? View.GONE : View.VISIBLE);
         pairReady.setVisibility(paired ? View.VISIBLE : View.GONE);
@@ -325,6 +354,25 @@ public class MainActivity extends android.app.Activity {
         }
         syncDot.setText(!paired ? "○" : (pLabel.isEmpty() ? "◌" : "●"));
         refreshAutoUi();
+    }
+
+    private void refreshPhotoUi() {
+        boolean has = PhotoUtil.hasSelfPhoto(this);
+        removePhotoBtn.setVisibility(has ? View.VISIBLE : View.GONE);
+        myPhotoPreview.setVisibility(has ? View.VISIBLE : View.GONE);
+        if (has) {
+            Bitmap preview = PhotoUtil.selfBitmap(this, 480);
+            if (preview != null) myPhotoPreview.setImageBitmap(preview);
+        } else {
+            myPhotoPreview.setImageDrawable(null);
+        }
+    }
+
+    private void removePhoto() {
+        PhotoUtil.clearLocal(this);
+        refreshAll();
+        publishNow();
+        Toast.makeText(this, "Фото убрано из статуса", Toast.LENGTH_SHORT).show();
     }
 
     private void refreshAutoUi() {
@@ -358,14 +406,17 @@ public class MainActivity extends android.app.Activity {
     }
 
     private void onActionPicked(String id) {
+        PhotoUtil.clearLocal(this);
         AppState.setMyAction(this, id);
         AutoStatus.onManualAction(this);
         ActionUsage.record(this, id);
         ActionGrid.mark(actionChips, id);
-        myAction.setText(Actions.label(id));
+        String label = Statuses.label(this, id);
+        myAction.setText(label);
         mySticker.setImageResource(Art.actionSticker(id));
+        refreshPhotoUi();
         publishNow();
-        Toast.makeText(this, "Ты: " + Actions.label(id), Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, "Ты: " + label, Toast.LENGTH_SHORT).show();
     }
 
     private void createPair() {
@@ -439,13 +490,13 @@ public class MainActivity extends android.app.Activity {
                 if (ok) {
                     Toast.makeText(this, "Подтверди добавление виджета на экране.", Toast.LENGTH_LONG).show();
                 } else {
-                    Toast.makeText(this, "Не получилось: зажми рабочий стол → Виджеты → Lappland — статус друга.", Toast.LENGTH_LONG).show();
+                    Toast.makeText(this, "Не получилось: зажми рабочий стол → Виджеты → Lappland — статусы.", Toast.LENGTH_LONG).show();
                 }
             } catch (Exception e) {
-                Toast.makeText(this, "Зажми рабочий стол → Виджеты → Lappland — статус друга.", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, "Зажми рабочий стол → Виджеты → Lappland — статусы.", Toast.LENGTH_LONG).show();
             }
         } else {
-            Toast.makeText(this, "Зажми рабочий стол → Виджеты → Lappland — статус друга.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "Зажми рабочий стол → Виджеты → Lappland — статусы.", Toast.LENGTH_LONG).show();
         }
     }
 

@@ -91,7 +91,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginLeft="7dp"
-                        android:text="LAPPLAND SYNC · v2.0"
+                        android:text="LAPPLAND SYNC · v2.1"
                         android:textColor="@color/lapp_dim"
                         android:textSize="10sp" />
                 </LinearLayout>
@@ -539,6 +539,84 @@
                 android:textSize="10.5sp" />
         </LinearLayout>
 
+        <!-- CUSTOM STATUSES + PHOTO -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                style="@style/SectionLabel"
+                android:text="СВОИ СТАТУСЫ И ФОТО" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:lineSpacingExtra="2dp"
+                android:text="Создай свой статус или сними фото прямо сейчас. Свой статус появится в списке действий, а фото заменит стикер и покажет другу, чем ты занят."
+                android:textColor="@color/lapp_muted"
+                android:textSize="12.5sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/manageStatusesBtn"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    style="@style/BtnDark"
+                    android:text="МОИ СТАТУСЫ" />
+
+                <TextView
+                    android:id="@+id/takePhotoBtn"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="8dp"
+                    android:layout_weight="1"
+                    style="@style/BtnRed"
+                    android:text="ФОТО СЕЙЧАС" />
+            </LinearLayout>
+
+            <ImageView
+                android:id="@+id/myPhotoPreview"
+                android:layout_width="170dp"
+                android:layout_height="170dp"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_chip"
+                android:contentDescription="Текущее фото"
+                android:padding="3dp"
+                android:scaleType="centerInside"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/removePhotoBtn"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                style="@style/BtnDark"
+                android:text="УБРАТЬ ФОТО"
+                android:visibility="gone" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Фото хранится у тебя, друг получает сжатую копию. Новый статус или «Убрать фото» сбрасывают снимок."
+                android:textColor="@color/lapp_dim"
+                android:textSize="10.5sp" />
+        </LinearLayout>
+
         <!-- ACTIONS -->
         <TextView
             android:layout_width="wrap_content"
@@ -551,7 +629,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:text="Стикеры Лапланд для каждого действия. Выбери, чем занят сейчас — друг увидит это в своём виджете."
+            android:text="Стикеры Лапланд для каждого действия. Свои статусы — в конце списка, они выделены золотым. Выбери, чем занят сейчас, — друг увидит это в своём виджете."
             android:textColor="@color/lapp_muted"
             android:textSize="12.5sp" />
 
@@ -582,7 +660,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
                 android:lineSpacingExtra="2dp"
-                android:text="Виджет разделён на две половины: слева — ты, справа — друг. Внизу одна строка из четырёх быстрых действий, которые ты выбираешь чаще всего, и кнопка «⋯» с полным списком. Действие можно менять прямо с рабочего стола."
+                android:text="Виджет больше: слева — ты, справа — друг. Внизу — четыре быстрых действия и «⋯» с полным списком, а также кнопки «СФОТОГРАФИРОВАТЬ» и «СТАТУСЫ»: сними фото прямо сейчас или создай/удали свой статус, не открывая приложение."
                 android:textColor="@color/lapp_muted"
                 android:textSize="12.5sp" />
 
@@ -609,6 +687,15 @@
                     style="@style/BtnDark"
                     android:text="ПРЕДПРОСМОТР" />
             </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:lineSpacingExtra="2dp"
+                android:text="Если виджет уже стоял на экране, удали его и добавь заново — он станет больше (4×4) и покажет кнопки фото и статусов."
+                android:textColor="@color/lapp_dim"
+                android:textSize="10.5sp" />
         </LinearLayout>
 
         <!-- BACKGROUND -->
@@ -649,7 +736,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
             android:gravity="center"
-            android:text="LAPPLAND SYNC · v2.0 · статусы через ntfy.sh"
+            android:text="LAPPLAND SYNC · v2.1 · статусы через ntfy.sh"
             android:textColor="@color/lapp_dim"
             android:textSize="10.5sp" />
     </LinearLayout>

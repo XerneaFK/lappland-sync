@@ -18,25 +18,33 @@ public final class ActionUsage {
     }
 
     public static void record(Context ctx, String id) {
-        if (Actions.indexOf(id) < 0) return;
+        if (!Statuses.isKnown(ctx, id)) return;
         int v = count(ctx, id) + 1;
         AppState.prefs(ctx).edit().putInt(KEY_PREFIX + id, v).apply();
     }
 
-    /** id действий, отсортированные по частоте ручного выбора. */
+    /** id статусов, отсортированные по частоте ручного выбора. */
     public static String[] topIds(Context ctx, int n) {
         List<String> ids = new ArrayList<>();
-        Collections.addAll(ids, Actions.IDS);
+        Collections.addAll(ids, Statuses.ids(ctx));
         Collections.sort(ids, new Comparator<String>() {
             @Override
             public int compare(String a, String b) {
                 int ca = count(ctx, a);
                 int cb = count(ctx, b);
                 if (ca != cb) return cb - ca;
-                return Actions.indexOf(a) - Actions.indexOf(b);
+                return indexOf(ctx, a) - indexOf(ctx, b);
             }
         });
         int size = Math.min(n, ids.size());
         return ids.subList(0, size).toArray(new String[size]);
+    }
+
+    private static int indexOf(Context ctx, String id) {
+        String[] ids = Statuses.ids(ctx);
+        for (int i = 0; i < ids.length; i++) {
+            if (ids[i].equals(id)) return i;
+        }
+        return Integer.MAX_VALUE;
     }
 }

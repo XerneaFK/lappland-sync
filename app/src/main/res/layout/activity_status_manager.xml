@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#CC000000"
+    android:padding="20dp">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true"
+        android:overScrollMode="never">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_card"
+                android:orientation="vertical"
+                android:padding="18dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    style="@style/SectionLabel"
+                    android:text="СВОИ СТАТУСЫ" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:lineSpacingExtra="2dp"
+                    android:text="Создай свой статус — он появится в списке действий и в виджете. Нажми на статус, чтобы поставить его; крестик удаляет."
+                    android:textColor="@color/lapp_muted"
+                    android:textSize="12.5sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <EditText
+                        android:id="@+id/statusInput"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_field"
+                        android:hint="Например: гуляю с собакой"
+                        android:inputType="textCapSentences"
+                        android:maxLength="30"
+                        android:paddingLeft="12dp"
+                        android:paddingTop="11dp"
+                        android:paddingRight="12dp"
+                        android:paddingBottom="11dp"
+                        android:singleLine="true"
+                        android:textColor="@color/lapp_white"
+                        android:textColorHint="@color/lapp_dim"
+                        android:textSize="13.5sp" />
+
+                    <TextView
+                        android:id="@+id/statusAddBtn"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginLeft="8dp"
+                        style="@style/BtnRed"
+                        android:text="СОЗДАТЬ" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/statusEmpty"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:lineSpacingExtra="2dp"
+                    android:text="Пока нет своих статусов. Создай первый — он появится в действиях и в виджете."
+                    android:textColor="@color/lapp_dim"
+                    android:textSize="12sp" />
+
+                <LinearLayout
+                    android:id="@+id/statusList"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="vertical" />
+
+                <TextView
+                    android:id="@+id/statusDone"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    style="@style/BtnDark"
+                    android:text="ГОТОВО" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</FrameLayout>

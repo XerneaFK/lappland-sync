@@ -5,6 +5,8 @@ import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Bitmap;
+import android.net.Uri;
 import android.os.Build;
 import android.view.View;
 import android.widget.RemoteViews;
@@ -41,8 +43,9 @@ public final class LapplandWidgets {
     private static PendingIntent actionIntent(Context ctx, String actionId) {
         Intent i = new Intent(ctx, LapplandWidgetProvider.class)
                 .setAction(ACTION_SET_ACTION)
+                .setData(Uri.parse("lappland://action/" + Uri.encode(actionId)))
                 .putExtra(EXTRA_ACTION, actionId);
-        return PendingIntent.getBroadcast(ctx, 1000 + Math.max(0, Actions.indexOf(actionId)), i, piFlags());
+        return PendingIntent.getBroadcast(ctx, 1000, i, piFlags());
     }
 
     private static PendingIntent openAppIntent(Context ctx) {
@@ -55,6 +58,18 @@ public final class LapplandWidgets {
         Intent i = new Intent(ctx, ActionPickerActivity.class);
         i.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         return PendingIntent.getActivity(ctx, 2002, i, piFlags());
+    }
+
+    private static PendingIntent photoIntent(Context ctx) {
+        Intent i = new Intent(ctx, PhotoCaptureActivity.class);
+        i.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        return PendingIntent.getActivity(ctx, 2003, i, piFlags());
+    }
+
+    private static PendingIntent statusManagerIntent(Context ctx) {
+        Intent i = new Intent(ctx, StatusManagerActivity.class);
+        i.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        return PendingIntent.getActivity(ctx, 2004, i, piFlags());
     }
 
     private static PendingIntent refreshIntent(Context ctx) {
@@ -87,8 +102,13 @@ public final class LapplandWidgets {
         long pTs = AppState.getPartnerTs(ctx);
 
         rv.setTextViewText(R.id.wSelfName, AppState.getName(ctx).toUpperCase());
-        rv.setTextViewText(R.id.wSelfAction, Actions.label(my));
-        rv.setImageViewResource(R.id.wSelfSticker, Art.actionSticker(my));
+        rv.setTextViewText(R.id.wSelfAction, Statuses.label(ctx, my));
+        Bitmap selfPhoto = PhotoUtil.hasSelfPhoto(ctx) ? PhotoUtil.selfBitmap(ctx, 384) : null;
+        if (selfPhoto != null) {
+            rv.setImageViewBitmap(R.id.wSelfSticker, selfPhoto);
+        } else {
+            rv.setImageViewResource(R.id.wSelfSticker, Art.actionSticker(my));
+        }
         AvatarUtil.bindRemote(ctx, rv, R.id.wSelfAvatar, AppState.getAvatar(ctx), true);
 
         if (pName.isEmpty()) pName = paired ? "ЖДЁМ ДРУГА" : "НЕТ ПАРЫ";
@@ -105,7 +125,12 @@ public final class LapplandWidgets {
         } else {
             rv.setTextViewText(R.id.wPartnerAction, pLabel);
             rv.setTextViewText(R.id.wPartnerTime, "обновлено " + relTime(System.currentTimeMillis() - pTs));
-            rv.setImageViewResource(R.id.wPartnerSticker, Art.actionSticker(pAction));
+            Bitmap partnerPhoto = PhotoUtil.hasPartnerPhoto(ctx) ? PhotoUtil.partnerBitmap(ctx, 256) : null;
+            if (partnerPhoto != null) {
+                rv.setImageViewBitmap(R.id.wPartnerSticker, partnerPhoto);
+            } else {
+                rv.setImageViewResource(R.id.wPartnerSticker, Art.actionSticker(pAction));
+            }
         }
         AvatarUtil.bindRemote(ctx, rv, R.id.wPartnerAvatar, pAvatar, false);
 
@@ -116,7 +141,7 @@ public final class LapplandWidgets {
             boolean active = id.equals(my);
             if (active) inQuick = true;
             rv.setImageViewResource(QUICK_IMAGES[i], Art.actionSticker(id));
-            rv.setTextViewText(QUICK_LABELS[i], Actions.shortLabel(id));
+            rv.setTextViewText(QUICK_LABELS[i], Statuses.shortLabel(ctx, id));
             rv.setInt(QUICK_VIEWS[i], "setBackgroundResource",
                     active ? R.drawable.bg_widget_btn_active : R.drawable.bg_widget_btn);
             rv.setOnClickPendingIntent(QUICK_VIEWS[i], actionIntent(ctx, id));
@@ -125,6 +150,8 @@ public final class LapplandWidgets {
                 inQuick ? R.drawable.bg_widget_btn : R.drawable.bg_widget_btn_active);
         rv.setOnClickPendingIntent(R.id.wQuickMore, pickerIntent(ctx));
         rv.setOnClickPendingIntent(R.id.wRefresh, refreshIntent(ctx));
+        rv.setOnClickPendingIntent(R.id.wPhotoBtn, photoIntent(ctx));
+        rv.setOnClickPendingIntent(R.id.wStatusBtn, statusManagerIntent(ctx));
         rv.setOnClickPendingIntent(R.id.wSelfBox, openAppIntent(ctx));
         rv.setOnClickPendingIntent(R.id.wPartnerBox, openAppIntent(ctx));
         rv.setOnClickPendingIntent(R.id.widgetRoot, openAppIntent(ctx));

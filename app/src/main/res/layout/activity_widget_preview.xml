@@ -17,14 +17,14 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:lineSpacingExtra="2dp"
-        android:text="Слева — ты, справа — друг. Внизу быстрые действия, которые чаще всего выбираешь ты. В предпросмотре — пример с другом, который играет в CS2."
+        android:text="Слева — ты, справа — друг. Внизу — быстрые действия, камера для фото «прямо сейчас» и управление своими статусами. В предпросмотре — пример с другом, который показывает фото."
         android:textColor="@color/lapp_muted"
         android:textSize="13sp" />
 
     <FrameLayout
         android:id="@+id/previewFrame"
         android:layout_width="330dp"
-        android:layout_height="200dp"
+        android:layout_height="300dp"
         android:layout_gravity="center"
         android:layout_marginTop="18dp" />
 
@@ -33,7 +33,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="18dp"
         android:lineSpacingExtra="2dp"
-        android:text="В настоящем виджете нажми на быстрые кнопки — действие сменится сразу. «⋯» откроет полный список действий, «↻» перезапустит синхронизацию."
+        android:text="Быстрые кнопки меняют действие сразу. «⋯» открывает полный список, «СФОТОГРАФИРОВАТЬ» — камеру, «СТАТУСЫ» — создание и удаление своих статусов, «↻» перезапускает синхронизацию."
         android:textColor="@color/lapp_muted"
         android:textSize="12.5sp" />
 

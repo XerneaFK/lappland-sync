@@ -2,10 +2,15 @@ package com.xerneafk.lappland;
 
 import android.app.Activity;
 import android.content.SharedPreferences;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.os.Bundle;
+import android.util.Base64;
 import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.RemoteViews;
+
+import java.io.ByteArrayOutputStream;
 
 public class WidgetPreviewActivity extends Activity {
     @Override
@@ -27,15 +32,19 @@ public class WidgetPreviewActivity extends Activity {
         final boolean hadSeen = sp.contains("partnerSeen");
         final long oldSeen = sp.getLong("partnerSeen", 0L);
         final String oldData = sp.getString("partnerAvatarData", null);
+        final String oldPhotoId = sp.getString("partnerPhotoId", null);
+        final String oldPhotoData = sp.getString("partnerPhotoData", null);
 
         sp.edit()
                 .putString("partnerName", "Друг")
                 .putString("partnerAvatar", "lap3")
                 .remove("partnerAvatarData")
-                .putString("partnerAction", "cs2")
-                .putString("partnerLabel", "играю в контер страйк 2")
-                .putString("partnerEmoji", "🎯")
-                .putLong("partnerTs", System.currentTimeMillis() - 120000L)
+                .putString("partnerPhotoId", "preview_photo")
+                .putString("partnerPhotoData", previewPhotoBase64())
+                .putString("partnerAction", "c_preview_photo")
+                .putString("partnerLabel", "показываю фото")
+                .putString("partnerEmoji", "✨")
+                .putLong("partnerTs", System.currentTimeMillis() - 60000L)
                 .putLong("partnerSeen", System.currentTimeMillis())
                 .commit();
         RemoteViews rv = LapplandWidgets.build(this);
@@ -48,6 +57,8 @@ public class WidgetPreviewActivity extends Activity {
         if (hadTs) ed.putLong("partnerTs", oldTs); else ed.remove("partnerTs");
         if (hadSeen) ed.putLong("partnerSeen", oldSeen); else ed.remove("partnerSeen");
         if (oldData != null) ed.putString("partnerAvatarData", oldData); else ed.remove("partnerAvatarData");
+        if (oldPhotoId != null) ed.putString("partnerPhotoId", oldPhotoId); else ed.remove("partnerPhotoId");
+        if (oldPhotoData != null) ed.putString("partnerPhotoData", oldPhotoData); else ed.remove("partnerPhotoData");
         ed.commit();
 
         try {
@@ -58,5 +69,18 @@ public class WidgetPreviewActivity extends Activity {
             android.widget.Toast.makeText(this, "Виджет пока не отрисовался: " + e, android.widget.Toast.LENGTH_LONG).show();
         }
         findViewById(R.id.previewClose).setOnClickListener(v -> finish());
+    }
+
+    private String previewPhotoBase64() {
+        try {
+            Bitmap src = BitmapFactory.decodeResource(getResources(), R.drawable.lapp_hero);
+            if (src == null) return "";
+            Bitmap small = Bitmap.createScaledBitmap(src, 256, 256, true);
+            ByteArrayOutputStream bos = new ByteArrayOutputStream();
+            small.compress(Bitmap.CompressFormat.JPEG, 58, bos);
+            return Base64.encodeToString(bos.toByteArray(), Base64.NO_WRAP);
+        } catch (Exception e) {
+            return "";
+        }
     }
 }

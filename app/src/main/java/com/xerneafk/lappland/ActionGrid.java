@@ -27,21 +27,23 @@ public final class ActionGrid {
         float d = ctx.getResources().getDisplayMetrics().density;
         int gap = (int) (4 * d);
         int chipHeight = (int) (84 * d);
-        for (int start = 0; start < Actions.IDS.length; start += cols) {
+        java.util.List<Statuses.Item> items = Statuses.all(ctx);
+        for (int start = 0; start < items.size(); start += cols) {
             LinearLayout row = new LinearLayout(ctx);
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setLayoutParams(new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
             for (int c = 0; c < cols; c++) {
                 int idx = start + c;
-                if (idx >= Actions.IDS.length) {
+                if (idx >= items.size()) {
                     View spacer = new View(ctx);
                     LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(0, chipHeight, 1f);
                     slp.setMargins(gap, gap, gap, gap);
                     row.addView(spacer, slp);
                     continue;
                 }
-                final String id = Actions.IDS[idx];
+                final Statuses.Item item = items.get(idx);
+                final String id = item.id;
                 LinearLayout chip = new LinearLayout(ctx);
                 chip.setOrientation(LinearLayout.VERTICAL);
                 chip.setGravity(Gravity.CENTER);
@@ -56,14 +58,14 @@ public final class ActionGrid {
                 ImageView img = new ImageView(ctx);
                 img.setImageResource(Art.actionSticker(id));
                 img.setScaleType(ImageView.ScaleType.FIT_CENTER);
-                img.setContentDescription(Actions.label(id));
+                img.setContentDescription(item.label);
                 LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(dp(ctx, 42), dp(ctx, 42));
                 chip.addView(img, ilp);
 
                 TextView label = new TextView(ctx);
-                label.setText(Actions.label(id));
+                label.setText(item.label);
                 label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f);
-                label.setTextColor(ctx.getColor(R.color.lapp_white));
+                label.setTextColor(ctx.getColor(item.custom ? R.color.lapp_gold : R.color.lapp_white));
                 label.setGravity(Gravity.CENTER);
                 label.setIncludeFontPadding(false);
                 label.setSingleLine(false);

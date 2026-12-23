@@ -47,15 +47,16 @@
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="0dp"
         android:layout_marginTop="6dp"
+        android:layout_weight="1.5"
         android:baselineAligned="false"
         android:orientation="horizontal">
 
         <LinearLayout
             android:id="@+id/wSelfBox"
             android:layout_width="0dp"
-            android:layout_height="92dp"
+            android:layout_height="match_parent"
             android:layout_weight="1"
             android:background="@drawable/bg_widget_self"
             android:orientation="vertical"
@@ -105,41 +106,35 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <LinearLayout
+            <ImageView
+                android:id="@+id/wSelfSticker"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginTop="3dp"
+                android:layout_weight="1"
+                android:scaleType="fitCenter"
+                android:src="@drawable/act_sleep" />
+
+            <TextView
+                android:id="@+id/wSelfAction"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <ImageView
-                    android:id="@+id/wSelfSticker"
-                    android:layout_width="42dp"
-                    android:layout_height="42dp"
-                    android:scaleType="fitCenter"
-                    android:src="@drawable/act_sleep" />
-
-                <TextView
-                    android:id="@+id/wSelfAction"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginLeft="4dp"
-                    android:layout_weight="1"
-                    android:ellipsize="end"
-                    android:includeFontPadding="false"
-                    android:lineSpacingExtra="0dp"
-                    android:maxLines="2"
-                    android:text="сплю"
-                    android:textColor="@color/lapp_white"
-                    android:textSize="9.5sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
+                android:layout_marginTop="2dp"
+                android:gravity="center"
+                android:ellipsize="end"
+                android:includeFontPadding="false"
+                android:lineSpacingExtra="0dp"
+                android:maxLines="2"
+                android:text="сплю"
+                android:textColor="@color/lapp_white"
+                android:textSize="10sp"
+                android:textStyle="bold" />
         </LinearLayout>
 
         <LinearLayout
             android:id="@+id/wPartnerBox"
             android:layout_width="0dp"
-            android:layout_height="92dp"
+            android:layout_height="match_parent"
             android:layout_marginLeft="6dp"
             android:layout_weight="1"
             android:background="@drawable/bg_widget_partner"
@@ -190,52 +185,40 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <LinearLayout
+            <ImageView
+                android:id="@+id/wPartnerSticker"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginTop="3dp"
+                android:layout_weight="1"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ava_empty" />
+
+            <TextView
+                android:id="@+id/wPartnerAction"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:layout_marginTop="2dp"
+                android:gravity="center"
+                android:ellipsize="end"
+                android:includeFontPadding="false"
+                android:maxLines="2"
+                android:text="пока тишина"
+                android:textColor="@color/lapp_white"
+                android:textSize="10sp"
+                android:textStyle="bold" />
 
-                <ImageView
-                    android:id="@+id/wPartnerSticker"
-                    android:layout_width="42dp"
-                    android:layout_height="42dp"
-                    android:scaleType="fitCenter"
-                    android:src="@drawable/ava_empty" />
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginLeft="4dp"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:id="@+id/wPartnerAction"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:ellipsize="end"
-                        android:includeFontPadding="false"
-                        android:maxLines="2"
-                        android:text="пока тишина"
-                        android:textColor="@color/lapp_white"
-                        android:textSize="9.5sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/wPartnerTime"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="1dp"
-                        android:ellipsize="end"
-                        android:includeFontPadding="false"
-                        android:maxLines="1"
-                        android:text=""
-                        android:textColor="@color/lapp_dim"
-                        android:textSize="8sp" />
-                </LinearLayout>
-            </LinearLayout>
+            <TextView
+                android:id="@+id/wPartnerTime"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:ellipsize="end"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:text=""
+                android:textColor="@color/lapp_dim"
+                android:textSize="8sp" />
         </LinearLayout>
     </LinearLayout>
 
@@ -402,6 +385,93 @@
                 android:text="всё"
                 android:textColor="@color/lapp_muted"
                 android:textSize="8sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="6dp"
+        android:layout_weight="0.7"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:id="@+id/wPhotoBtn"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1.35"
+            android:background="@drawable/bg_widget_photo"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="4dp">
+
+            <ImageView
+                android:id="@+id/wPhotoIcon"
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_camera" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:includeFontPadding="false"
+                android:letterSpacing="0.05"
+                android:singleLine="true"
+                android:text="СФОТОГРАФИРОВАТЬ"
+                android:textColor="@color/lapp_white"
+                android:textSize="9.5sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:singleLine="true"
+                android:text="показать, чем я занят"
+                android:textColor="#E8D8BC"
+                android:textSize="7.8sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/wStatusBtn"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginLeft="6dp"
+            android:layout_weight="0.85"
+            android:background="@drawable/bg_widget_btn"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="4dp">
+
+            <ImageView
+                android:id="@+id/wStatusIcon"
+                android:layout_width="19dp"
+                android:layout_height="19dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_plus" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:includeFontPadding="false"
+                android:singleLine="true"
+                android:text="СТАТУСЫ"
+                android:textColor="@color/lapp_white"
+                android:textSize="9.2sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:singleLine="true"
+                android:text="создать / удалить"
+                android:textColor="@color/lapp_muted"
+                android:textSize="7.5sp" />
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>

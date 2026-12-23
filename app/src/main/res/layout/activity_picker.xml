@@ -29,7 +29,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                android:text="Это увидят в виджете у друга. Стикеры Лапланд подскажут, что происходит."
+                android:text="Это увидят в виджете у друга. Стикеры Лапланд подскажут, что происходит. Свои статусы — в конце списка."
                 android:textColor="@color/lapp_muted"
                 android:textSize="12.5sp" />
 
@@ -39,6 +39,14 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:orientation="vertical" />
+
+            <TextView
+                android:id="@+id/pickerManage"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                style="@style/BtnDark"
+                android:text="СВОИ СТАТУСЫ · СОЗДАТЬ ИЛИ УДАЛИТЬ" />
 
             <TextView
                 android:id="@+id/pickerCancel"

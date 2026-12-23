@@ -582,6 +582,23 @@ actions["act_busy"] = action_svg(
             + f'<path d="M214 100 C220 112 219 122 212 130 C205 121 206 110 214 100 Z" fill="#BCE7FF" stroke="#78BFE8" stroke-width="1.6"/>')
 )
 
+# 16. Custom status (generic "my status" sticker)
+actions["act_custom"] = action_svg(
+    "custom", "happy",
+    before=f'<circle cx="128" cy="132" r="111" fill="{RED}" opacity=".06"/>',
+    extras=(
+        f'<rect x="80" y="196" width="96" height="52" rx="10" fill="#F5F2F8" stroke="{INK}" stroke-width="4"/>'
+        + f'<path d="M94 212 H154 M94 224 H140 M94 236 H124" stroke="#BEB6CA" stroke-width="3.2" stroke-linecap="round"/>'
+        + f'<circle cx="164" cy="227" r="10" fill="{RED}" stroke="{INK}" stroke-width="2"/>'
+        + f'<path d="M159 227 H169 M164 222 V232" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>'
+        + f'<path d="M143 181 L174 165 L180 176 L149 193 Z" fill="#D9A441" stroke="{INK}" stroke-width="2.6" stroke-linejoin="round"/>'
+        + f'<path d="M143 181 L149 193 L136 188 Z" fill="#F3F1EC" stroke="{INK}" stroke-width="2.2"/>'
+        + arm("M70 223 C76 219 79 216 82 214", 83, 215, hr=9, w=17)
+        + arm("M186 221 C184 214 181 208 179 204", 177, 202, hr=9, w=17)
+        + f'<path d="M44 154 L38 170 M46 158 L54 164" stroke="#F3F1EC" stroke-width="3" stroke-linecap="round" opacity=".5"/>'
+    )
+)
+
 for name, svg in actions.items():
     (SVG / f"{name}.svg").write_text(svg, encoding="utf-8")
 print("wrote", len(actions), "action svgs")
