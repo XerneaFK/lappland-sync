@@ -91,7 +91,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginLeft="7dp"
-                        android:text="LAPPLAND SYNC · v2.2"
+                        android:text="LAPPLAND SYNC · v2.3"
                         android:textColor="@color/lapp_dim"
                         android:textSize="10sp" />
                 </LinearLayout>
@@ -567,7 +567,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
                 android:lineSpacingExtra="2dp"
-                android:text="Создай свой статус или сними фото прямо сейчас. Фото заменит стикер и покажет другу, чем ты занят; при смене действия оно не исчезает. Нажми на снимок, чтобы открыть его в большом окне и скачать."
+                android:text="Создай свой статус или сфотографируй/выбери фото из галереи. Фото заменит стикер и покажет другу, чем ты занят; при смене действия оно не исчезает. Нажми на снимок, чтобы открыть его в большом окне и скачать."
                 android:textColor="@color/lapp_muted"
                 android:textSize="12.5sp" />
 
@@ -637,7 +637,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:text="Фото остаётся при смене действия; заменить его можно кнопкой «Заменить фото», убрать — «Убрать фото». Нажми на снимок или «Открыть фото» — откроется большое окно, где его можно скачать."
+                android:text="Фото остаётся при смене действия; заменить его можно кнопкой «Заменить фото» (камера или галерея), убрать — «Убрать фото». Нажми на снимок или «Открыть фото» — откроется большое окно, где его можно скачать."
                 android:textColor="@color/lapp_dim"
                 android:textSize="10.5sp" />
         </LinearLayout>
@@ -761,7 +761,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
             android:gravity="center"
-            android:text="LAPPLAND SYNC · v2.2 · статусы через ntfy.sh"
+            android:text="LAPPLAND SYNC · v2.3 · статусы через ntfy.sh"
             android:textColor="@color/lapp_dim"
             android:textSize="10.5sp" />
     </LinearLayout>

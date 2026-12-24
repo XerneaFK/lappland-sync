@@ -6,10 +6,12 @@ import android.util.Log;
 import org.json.JSONObject;
 
 import java.io.BufferedReader;
+import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 
 /** Обмен статусами через публичный ntfy.sh (без регистрации). */
@@ -20,7 +22,11 @@ public final class Ntfy {
     public static final String BASE = "https://ntfy.sh/";
 
     public interface Listener {
-        void onPayload(JSONObject payload);
+        /**
+         * @param eventId ID сообщения ntfy (нужен как курсор для догона истории)
+         * @param payload разобранный JSON приложения; null — сообщение не наше/битое
+         */
+        void onEvent(String eventId, JSONObject payload);
     }
 
     public static String topic(String room) {
@@ -31,6 +37,11 @@ public final class Ntfy {
     private static final int MAX_TEXT_BYTES = 3950;
     private static final int PHOTO_CHUNK = 3000;
     private static final int PHOTO_MAX_CHUNKS = 40;
+
+    /** Сервер отклонил since (устаревший/битый ID). Нужно начать с since=all. */
+    public static final class BadSinceException extends Exception {
+        public BadSinceException(String message) { super(message); }
+    }
 
     public static String buildPayload(Context ctx) {
         try {
@@ -122,6 +133,7 @@ public final class Ntfy {
             c.setDoOutput(true);
             c.setRequestProperty("Content-Type", "text/plain; charset=utf-8");
             c.setRequestProperty("Cache-Control", "no-cache");
+            c.setRequestProperty("User-Agent", "LapplandSync-Android/2.3");
             byte[] data = payload.getBytes(StandardCharsets.UTF_8);
             c.setFixedLengthStreamingMode(data.length);
             try (OutputStream os = c.getOutputStream()) {
@@ -141,44 +153,90 @@ public final class Ntfy {
 
     public static void publishAsync(Context ctx) {
         final Context app = ctx.getApplicationContext();
-        Thread t = new Thread(() -> publish(app), "lappland-publish");
+        Thread t = new Thread(() -> {
+            for (int attempt = 0; attempt < 4; attempt++) {
+                if (!AppState.isPaired(app)) return;
+                if (publish(app)) return;
+                try {
+                    Thread.sleep(1500L * (attempt + 1));
+                } catch (InterruptedException e) {
+                    return;
+                }
+            }
+        }, "lappland-publish");
         t.setDaemon(true);
         t.start();
     }
 
-    /** Забирает последние сообщения комнаты (история за 7 дней), без потока. */
-    public static void pollHistory(Context ctx, Listener l) throws Exception {
+    /**
+     * Догон истории. since — ID последнего обработанного сообщения или "all".
+     * ntfy отдаёт сообщения в хронологическом порядке и после since=ID только новые.
+     */
+    public static void pollSince(Context ctx, String since, Listener l) throws Exception {
         final String room = AppState.getRoom(ctx);
         if (room.isEmpty()) return;
-        HttpURLConnection c = (HttpURLConnection) new URL(BASE + topic(room) + "/json?poll=1&since=7d").openConnection();
-        c.setConnectTimeout(15000);
-        c.setReadTimeout(30000);
-        try (BufferedReader br = new BufferedReader(new InputStreamReader(c.getInputStream(), StandardCharsets.UTF_8))) {
-            String line;
-            while ((line = br.readLine()) != null) {
-                handleLine(line, l);
+        String s = (since == null || since.isEmpty()) ? "all" : since;
+        HttpURLConnection c = null;
+        try {
+            URL url = new URL(BASE + topic(room) + "/json?poll=1&since="
+                    + URLEncoder.encode(s, "UTF-8"));
+            c = (HttpURLConnection) url.openConnection();
+            c.setConnectTimeout(15000);
+            c.setReadTimeout(30000);
+            c.setRequestProperty("Cache-Control", "no-cache");
+            c.setRequestProperty("User-Agent", "LapplandSync-Android/2.3");
+            int code = c.getResponseCode();
+            if (code == 400) {
+                throw new BadSinceException("poll HTTP 400 since=" + s);
+            }
+            if (code < 200 || code >= 300) {
+                throw new IOException("poll HTTP " + code);
+            }
+            try (BufferedReader br = new BufferedReader(new InputStreamReader(c.getInputStream(), StandardCharsets.UTF_8))) {
+                String line;
+                while ((line = br.readLine()) != null) {
+                    handleLine(line, l);
+                }
             }
         } finally {
-            c.disconnect();
+            if (c != null) c.disconnect();
         }
     }
 
-    /** Поток новых сообщений комнаты. Блокирующий вызов, пока соединение живо. */
-    public static void stream(Context ctx, Listener l) throws Exception {
+    /**
+     * Живой поток. since=all/ID сначала отдаёт пропущенную историю, потом остаётся открытым.
+     * Блокирующий вызов. Keepalive ntfy (45с) не даёт чтению зависнуть;
+     * короткий readTimeout позволяет быстрее переподключиться при молчаливом обрыве.
+     */
+    public static void streamSince(Context ctx, String since, Listener l) throws Exception {
         final String room = AppState.getRoom(ctx);
         if (room.isEmpty()) return;
-        // since=30s закрывает возможный разрыв между pollHistory и открытием потока
-        HttpURLConnection c = (HttpURLConnection) new URL(BASE + topic(room) + "/json?since=30s").openConnection();
-        c.setConnectTimeout(15000);
-        c.setReadTimeout(600000);
-        c.setRequestProperty("Accept", "application/x-ndjson");
-        try (BufferedReader br = new BufferedReader(new InputStreamReader(c.getInputStream(), StandardCharsets.UTF_8))) {
-            String line;
-            while ((line = br.readLine()) != null) {
-                handleLine(line, l);
+        String s = (since == null || since.isEmpty()) ? "all" : since;
+        HttpURLConnection c = null;
+        try {
+            URL url = new URL(BASE + topic(room) + "/json?since="
+                    + URLEncoder.encode(s, "UTF-8"));
+            c = (HttpURLConnection) url.openConnection();
+            c.setConnectTimeout(15000);
+            c.setReadTimeout(120000);
+            c.setRequestProperty("Accept", "application/x-ndjson");
+            c.setRequestProperty("Cache-Control", "no-cache");
+            c.setRequestProperty("User-Agent", "LapplandSync-Android/2.3");
+            int code = c.getResponseCode();
+            if (code == 400) {
+                throw new BadSinceException("stream HTTP 400 since=" + s);
+            }
+            if (code < 200 || code >= 300) {
+                throw new IOException("stream HTTP " + code);
+            }
+            try (BufferedReader br = new BufferedReader(new InputStreamReader(c.getInputStream(), StandardCharsets.UTF_8))) {
+                String line;
+                while ((line = br.readLine()) != null) {
+                    handleLine(line, l);
+                }
             }
         } finally {
-            c.disconnect();
+            if (c != null) c.disconnect();
         }
     }
 
@@ -187,12 +245,20 @@ public final class Ntfy {
             if (line == null || line.trim().isEmpty()) return;
             JSONObject ev = new JSONObject(line);
             if (!"message".equals(ev.optString("event"))) return;
+            String id = ev.optString("id", "");
+            if (id.isEmpty()) return;
+            JSONObject payload = null;
             String msg = ev.optString("message", "");
-            if (msg.isEmpty()) return;
-            JSONObject payload = new JSONObject(msg);
-            l.onPayload(payload);
+            if (!msg.isEmpty()) {
+                try {
+                    payload = new JSONObject(msg);
+                } catch (Exception ignored) {
+                    // сообщение не нашего формата — всё равно двигаем курсор
+                }
+            }
+            l.onEvent(id, payload);
         } catch (Exception ignored) {
-            // чужое сообщение в теме — игнорируем
+            // чужое/битое событие в теме — игнорируем
         }
     }
 }

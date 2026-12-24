@@ -2,6 +2,7 @@ package com.xerneafk.lappland;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.ClipData;
 import android.content.ContentValues;
 import android.content.Context;
@@ -49,7 +50,22 @@ public class PhotoCaptureActivity extends Activity {
             requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, REQ_PERMISSION);
             return;
         }
-        launchCamera();
+        choice();
+    }
+
+    /**
+     * Камера на некоторых прошивках (в т.ч. Infinix) возвращает результат, но не пишет файл.
+     * Поэтому всегда даём явный выбор: снять или взять готовое фото из галереи.
+     */
+    private void choice() {
+        new AlertDialog.Builder(this)
+                .setTitle("Фото «прямо сейчас»")
+                .setItems(new String[]{"Сфотографировать", "Выбрать из галереи"}, (dialog, which) -> {
+                    if (which == 0) launchCamera();
+                    else launchGallery();
+                })
+                .setOnCancelListener(dialog -> finish())
+                .show();
     }
 
     @Override
@@ -57,7 +73,7 @@ public class PhotoCaptureActivity extends Activity {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode == REQ_PERMISSION) {
             if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                launchCamera();
+                choice();
             } else {
                 launchGallery();
             }

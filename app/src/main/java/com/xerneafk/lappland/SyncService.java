@@ -32,6 +32,8 @@ public class SyncService extends Service {
     private Thread subThread;
     private Handler autoHandler;
     private boolean screenReceiverRegistered = false;
+    private boolean batching = false;
+    private boolean batchDirty = false;
 
     private static final class PhotoAssembly {
         final String[] parts;
@@ -135,19 +137,48 @@ public class SyncService extends Service {
 
     private void loop() {
         int backoff = 1000;
+        // При старте процесса перечитываем весь кэш целиком: это заодно
+        // пересобирает недособранные фото, если процесс убили между частями.
+        boolean initial = true;
         while (running) {
             if (AppState.getRoom(this).isEmpty()) {
                 sleep(2000);
                 continue;
             }
+            // Догоняем всё, что было пропущено, с последнего обработанного ID.
+            // since=all — при старте процесса и после сброса курсора.
+            String since = initial ? "all" : AppState.getLastEventId(this);
+            if (since.isEmpty()) since = "all";
+            // При полном перечитывании кэша не дёргаем виджет/уведомление на каждое
+            // старое сообщение — обновим интерфейс один раз в конце.
+            batching = initial;
+            batchDirty = false;
             try {
-                Ntfy.pollHistory(this, this::handlePayload);
+                Ntfy.pollSince(this, since, this::handleEvent);
+                initial = false;
+                backoff = 1000;
+            } catch (Ntfy.BadSinceException e) {
+                Log.w(TAG, "history: " + e);
+                AppState.setLastEventId(this, "");
             } catch (Exception e) {
                 Log.w(TAG, "history: " + e);
+            } finally {
+                batching = false;
+                if (batchDirty) {
+                    batchDirty = false;
+                    refreshUi();
+                }
             }
+            if (!running) break;
+
+            String cursor = initial ? "all" : AppState.getLastEventId(this);
+            if (cursor.isEmpty()) cursor = "all";
             try {
-                Ntfy.stream(this, this::handlePayload);
+                Ntfy.streamSince(this, cursor, this::handleEvent);
                 backoff = 1000;
+            } catch (Ntfy.BadSinceException e) {
+                Log.w(TAG, "stream: " + e);
+                AppState.setLastEventId(this, "");
             } catch (Exception e) {
                 Log.w(TAG, "stream: " + e);
             }
@@ -163,6 +194,17 @@ public class SyncService extends Service {
         } catch (InterruptedException ignored) {}
     }
 
+    private void handleEvent(String id, JSONObject payload) {
+        try {
+            if (payload != null) handlePayload(payload);
+        } catch (Exception e) {
+            Log.w(TAG, "event: " + e);
+        } finally {
+            // Курсор сдвигаем даже для своих/битых сообщений: иначе поток застрянет на них.
+            if (id != null && !id.isEmpty()) AppState.setLastEventId(this, id);
+        }
+    }
+
     private void handlePayload(JSONObject p) {
         try {
             if ("ph".equals(p.optString("t", ""))) {
@@ -170,12 +212,20 @@ public class SyncService extends Service {
                 return;
             }
             if (!AppState.applyPartner(this, p)) return;
-            LapplandWidgets.updateAll(this);
-            updateNotification();
-            broadcastState();
+            refreshUi();
         } catch (Exception e) {
             Log.w(TAG, "handle: " + e);
         }
+    }
+
+    private void refreshUi() {
+        if (batching) {
+            batchDirty = true;
+            return;
+        }
+        LapplandWidgets.updateAll(this);
+        updateNotification();
+        broadcastState();
     }
 
     private void handlePhotoChunk(JSONObject p) {
@@ -207,9 +257,7 @@ public class SyncService extends Service {
             if (data.length() > 200000) return;
             boolean applied = AppState.setPartnerPhotoPending(this, pid, data);
             if (applied) {
-                LapplandWidgets.updateAll(this);
-                updateNotification();
-                broadcastState();
+                refreshUi();
             }
         } catch (Exception e) {
             Log.w(TAG, "photo chunk: " + e);

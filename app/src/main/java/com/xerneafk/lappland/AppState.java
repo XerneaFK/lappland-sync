@@ -101,7 +101,8 @@ public final class AppState {
                 .remove("partnerLabel").remove("partnerEmoji").remove("partnerTs")
                 .remove("partnerSeen").remove("partnerAvatarData")
                 .remove("partnerPhotoId").remove("partnerPhotoData")
-                .remove("partnerPhotoPendingId").remove("partnerPhotoPendingData");
+                .remove("partnerPhotoPendingId").remove("partnerPhotoPendingData")
+                .remove("lastEventId");
         if (!getMyPhotoData(c).isEmpty()) ed.putBoolean("myPhotoNeedsUpload", true);
         ed.apply();
     }
@@ -121,6 +122,15 @@ public final class AppState {
     public static long getPartnerSeen(Context c) { return prefs(c).getLong("partnerSeen", 0L); }
     public static String getPartnerPhotoId(Context c) { return prefs(c).getString("partnerPhotoId", ""); }
     public static String getPartnerPhotoData(Context c) { return prefs(c).getString("partnerPhotoData", ""); }
+
+    /** ID последнего сообщения ntfy, которое уже обработано этим телефоном. */
+    public static String getLastEventId(Context c) {
+        return prefs(c).getString("lastEventId", "");
+    }
+
+    public static void setLastEventId(Context c, String id) {
+        prefs(c).edit().putString("lastEventId", id == null ? "" : id).apply();
+    }
 
     /**
      * Складывает принятые по частям фото друга. Если статус с этим pid уже пришёл,
@@ -145,8 +155,8 @@ public final class AppState {
         if (uid.isEmpty() || uid.equals(getUid(c))) return false;
         long ts = p.optLong("ts", 0L);
         if (ts == 0L) ts = System.currentTimeMillis();
-        long oldTs = getPartnerTs(c);
-        if (ts < oldTs) return false;
+        // Порядок задаёт курсор ntfy (ID сообщения), а не часы отправителя:
+        // при сбитых часах телефона статус всё равно должен примениться.
         String action = p.optString("action", "");
         String label = p.optString("label", "");
         String emoji = p.optString("emoji", "");
@@ -207,6 +217,7 @@ public final class AppState {
                 .remove("partnerSeen").remove("partnerAvatarData")
                 .remove("partnerPhotoId").remove("partnerPhotoData")
                 .remove("partnerPhotoPendingId").remove("partnerPhotoPendingData")
+                .remove("lastEventId")
                 .apply();
     }
 
